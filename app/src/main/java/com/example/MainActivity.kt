@@ -14,50 +14,22 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AssignmentTurnedIn
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.outlined.AssignmentTurnedIn
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -70,10 +42,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider
@@ -90,15 +59,15 @@ import com.example.engine.QuestionBank2026
 import com.example.firebase.configureAppCheck
 import com.example.model.CpnsQuestion
 import com.example.model.SessionType
-import com.example.model.Subtest
 import com.example.notifications.StudyReminderReceiver
 import com.example.notifications.StudyReminderScheduler
 import com.example.ui.CpnsViewModel
 import com.example.ui.FirestoreUiState
-import com.example.ui.components.IconBadgeSquare
 import com.example.ui.screens.ActiveQuizScreen
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.DashboardScreen
+import com.example.ui.screens.FormationMapperScreen
+import com.example.ui.screens.MainScaffold
 import com.example.ui.screens.OnboardingWizardScreen
 import com.example.ui.screens.PracticeAndCatHubScreen
 import com.example.ui.screens.ProfileAndEligibilityScreen
@@ -117,13 +86,6 @@ private data class ActiveQuizConfig(
     val totalSecondsOverride: Int? = null,
     val isExamMode: Boolean,
     val isSpeedDrill: Boolean = false,
-)
-
-private data class NavTab(
-    val label: String,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector,
-    val testTag: String,
 )
 
 class MainActivity : ComponentActivity() {
@@ -277,10 +239,12 @@ private fun MainFeatureScreen(
     val examDateLabel by viewModel.examDateLabel.collectAsStateWithLifecycle()
     val reopenOnboardingWizard by viewModel.reopenOnboardingWizard.collectAsStateWithLifecycle()
     val kdkmpTpkScore by viewModel.kdkmpTpkScore.collectAsStateWithLifecycle()
+    val selectedPositionId by viewModel.selectedPositionId.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
     var activeQuiz by remember { mutableStateOf<ActiveQuizConfig?>(null) }
     var isTeachBackOpen by remember { mutableStateOf(false) }
+    var isFormationMapperOpen by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -428,133 +392,42 @@ private fun MainFeatureScreen(
         return
     }
 
-    val tabs = remember {
-        listOf(
-            NavTab("Hari Ini", Icons.Filled.Home, Icons.Outlined.Home, "nav_dashboard"),
-            NavTab("Latihan & CAT", Icons.Filled.AssignmentTurnedIn, Icons.Outlined.AssignmentTurnedIn, "nav_practice"),
-            NavTab("Tutor AI", Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome, "nav_tutor_ai"),
-            NavTab("Profil & Syarat", Icons.Filled.Person, Icons.Outlined.Person, "nav_profile"),
+    if (isFormationMapperOpen && currentUiState is FirestoreUiState.Success) {
+        val derived = currentUiState.data
+        FormationMapperScreen(
+            profile = derived.profile,
+            latestSkdScore = derived.latestSkdScore,
+            selectedPositionId = selectedPositionId,
+            formationAdviceAiState = formationAdviceAiState,
+            onSelectPosition = { pos ->
+                viewModel.selectTargetPosition(pos, derived.profile)
+            },
+            onRequestAiComparison = { topList ->
+                viewModel.generatePositionRatioComparison(
+                    profile = derived.profile,
+                    positions = topList,
+                    latestSkdScore = derived.latestSkdScore,
+                )
+            },
+            onBack = { isFormationMapperOpen = false },
         )
+        return
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val useRail = maxWidth >= 600.dp
+    val topBarSubtitle = if (currentUiState is FirestoreUiState.Success) {
+        val derived = currentUiState.data
+        "${derived.eligibility.institution.name.substringBefore(" (")} • ${derived.profile.pathwayEnum().label}"
+    } else {
+        null
+    }
 
-        Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
-            contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            topBar = {
-                Column {
-                    TopAppBar(
-                        title = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                IconBadgeSquare(
-                                    icon = Icons.Filled.VerifiedUser,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    size = 36.dp,
-                                )
-                                Column {
-                                    Text(
-                                        text = "Siap CPNS 2026",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    if (currentUiState is FirestoreUiState.Success) {
-                                        val derived = currentUiState.data
-                                        Text(
-                                            text = "${derived.eligibility.institution.name.substringBefore(" (")} • ${derived.profile.pathwayEnum().label}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    )
-                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
-                }
-            },
-            bottomBar = {
-                if (!useRail) {
-                    Column {
-                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 0.dp,
-                        ) {
-                            tabs.forEachIndexed { index, tab ->
-                                NavigationBarItem(
-                                    selected = selectedTab == index,
-                                    onClick = { selectedTab = index },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selectedTab == index) tab.selectedIcon else tab.unselectedIcon,
-                                            contentDescription = tab.label,
-                                        )
-                                    },
-                                    label = { Text(tab.label, maxLines = 1) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    ),
-                                    modifier = Modifier.testTag(tab.testTag),
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-        ) { innerPadding ->
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-            ) {
-                if (useRail) {
-                    NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.fillMaxHeight(),
-                    ) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        tabs.forEachIndexed { index, tab ->
-                            NavigationRailItem(
-                                selected = selectedTab == index,
-                                onClick = { selectedTab = index },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selectedTab == index) tab.selectedIcon else tab.unselectedIcon,
-                                        contentDescription = tab.label,
-                                    )
-                                },
-                                label = { Text(tab.label) },
-                                colors = NavigationRailItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
-                                modifier = Modifier.testTag(tab.testTag),
-                            )
-                        }
-                    }
-                }
-
-                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    when (currentUiState) {
+    MainScaffold(
+        selectedTab = selectedTab,
+        onSelectTab = { selectedTab = it },
+        subtitle = topBarSubtitle,
+        snackbarHostState = snackbarHostState,
+    ) {
+        when (currentUiState) {
                         FirestoreUiState.Loading -> {
                             Column(
                                 modifier = Modifier.fillMaxSize(),
@@ -686,6 +559,9 @@ private fun MainFeatureScreen(
                                     onRequestWeaknessAi = {
                                         viewModel.generateWeaknessPlan(derived.profile, derived.weaknesses)
                                     },
+                                    onOpenFormationMapper = {
+                                        isFormationMapperOpen = true
+                                    },
                                     onNavigateTab = { tabIdx -> selectedTab = tabIdx },
                                     onOpenTeachBack = { topic ->
                                         viewModel.startNewTeachBack(topic)
@@ -813,9 +689,23 @@ private fun MainFeatureScreen(
 
                                 else -> ProfileAndEligibilityScreen(
                                     state = derived,
+                                    selectedPositionId = selectedPositionId,
                                     formationAdviceAiState = formationAdviceAiState,
                                     onRequestFormationAdvice = { summary ->
                                         viewModel.generateFormationMatchAdvice(derived.profile, summary)
+                                    },
+                                    onRequestPositionRatioComparison = { positions ->
+                                        viewModel.generatePositionRatioComparison(
+                                            profile = derived.profile,
+                                            positions = positions,
+                                            latestSkdScore = derived.latestSkdScore,
+                                        )
+                                    },
+                                    onSelectTargetPosition = { pos ->
+                                        viewModel.selectTargetPosition(pos, derived.profile)
+                                    },
+                                    onOpenFormationMapper = {
+                                        isFormationMapperOpen = true
                                     },
                                     onOpenWizard = {
                                         viewModel.setReopenOnboardingWizard(true)
@@ -825,9 +715,6 @@ private fun MainFeatureScreen(
                                 )
                             }
                         }
-                    }
-                }
-            }
         }
     }
 }

@@ -59,12 +59,15 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.auth.signOutUser
 import com.example.engine.CheckSeverity
-import com.example.engine.CompetitionLevel
 import com.example.engine.Cpns2026Catalog
+import com.example.engine.FormationMappingEngine
+import com.example.engine.MappedPositionRecommendation
 import com.example.model.AccreditationLevel
 import com.example.model.EducationLevel
 import com.example.model.EmploymentStatus
+import com.example.model.FormationPositionSpec
 import com.example.model.MajorGroup
+import com.example.model.RatioCompetitionTier
 import com.example.model.ScheduleMode
 import com.example.model.SelectionPathway
 import com.example.model.UserStudyProfile
@@ -74,14 +77,19 @@ import com.example.ui.DashboardDerivedState
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.IconBadgeSquare
 import com.example.ui.components.StatusBadgePill
+import com.example.ui.theme.CpnsTextStyles
 import com.example.ui.theme.SoftSlateSurface
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfileAndEligibilityScreen(
     state: DashboardDerivedState,
+    selectedPositionId: String?,
     formationAdviceAiState: AiStreamState,
     onRequestFormationAdvice: (String) -> Unit,
+    onRequestPositionRatioComparison: (List<MappedPositionRecommendation>) -> Unit,
+    onSelectTargetPosition: (FormationPositionSpec) -> Unit,
+    onOpenFormationMapper: () -> Unit,
     onOpenWizard: () -> Unit,
     onSaveProfile: (UserStudyProfile) -> Unit,
     onSignedOut: () -> Unit,
@@ -227,129 +235,152 @@ fun ProfileAndEligibilityScreen(
                 }
             }
 
-            // 1B. Rekomendasi Formasi Cocok & Minim Pesaing (2026)
+            // 1B. Pemetaan Formasi & Rasio Pelamar Historis (2021-2024 vs Kuota 2026)
             item {
-                val recs = state.eligibility.recommendations
-                EditorialCard(elevation = 1.dp) {
+                val topMapped = state.topLowRatioPositions.take(3)
+                EditorialCard {
                     Text(
-                        text = "Rekomendasi Formasi Cocok & Minim Pesaing",
+                        text = "Pemetaan Formasi & Rasio Pelamar Historis",
                         style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
-                        text = "Disusun dari kecocokan jenjang, usia, IPK, TOEFL, fisik, besaran kuota 2026, serta filter syarat yang memangkas jumlah pesaing.",
+                        text = "Peringkat posisi dengan rasio pelamar historis BKN/SSCASN (2021–2024) paling longgar sesuai kualifikasi Anda, dipadukan kuota 2026.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
-                    recs.forEach { rec ->
-                        val isSelectedTarget = targetInstId == rec.institution.id
-                        val badgeBg = when (rec.competitionLevel) {
-                            CompetitionLevel.MINIM_PESAING -> MaterialTheme.colorScheme.tertiaryContainer
-                            CompetitionLevel.SEDANG -> MaterialTheme.colorScheme.secondaryContainer
-                            CompetitionLevel.KETAT -> MaterialTheme.colorScheme.errorContainer
-                        }
-                        val badgeFg = when (rec.competitionLevel) {
-                            CompetitionLevel.MINIM_PESAING -> MaterialTheme.colorScheme.onTertiaryContainer
-                            CompetitionLevel.SEDANG -> MaterialTheme.colorScheme.onSecondaryContainer
-                            CompetitionLevel.KETAT -> MaterialTheme.colorScheme.onErrorContainer
-                        }
-                        Surface(
-                            color = if (isSelectedTarget) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
-                            } else {
-                                SoftSlateSurface
-                            },
-                            border = BorderStroke(
-                                width = if (isSelectedTarget) 1.5.dp else 1.dp,
-                                color = if (isSelectedTarget) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                            ),
-                            shape = RoundedCornerShape(14.dp),
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                    if (topMapped.isNotEmpty()) {
+                        topMapped.forEach { rec ->
+                            val isSelectedTarget = selectedPositionId == rec.position.id ||
+                                (selectedPositionId == null && targetInstId == rec.institution.id)
+                            val badgeBg = when (rec.competitionTier) {
+                                RatioCompetitionTier.SANGAT_LONGGAR,
+                                RatioCompetitionTier.MINIM_PESAING -> MaterialTheme.colorScheme.tertiaryContainer
+                                RatioCompetitionTier.SEDANG -> MaterialTheme.colorScheme.secondaryContainer
+                                RatioCompetitionTier.KETAT -> MaterialTheme.colorScheme.errorContainer
+                            }
+                            val badgeFg = when (rec.competitionTier) {
+                                RatioCompetitionTier.SANGAT_LONGGAR,
+                                RatioCompetitionTier.MINIM_PESAING -> MaterialTheme.colorScheme.onTertiaryContainer
+                                RatioCompetitionTier.SEDANG -> MaterialTheme.colorScheme.onSecondaryContainer
+                                RatioCompetitionTier.KETAT -> MaterialTheme.colorScheme.onErrorContainer
+                            }
+                            Surface(
+                                color = if (isSelectedTarget) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.24f)
+                                } else {
+                                    SoftSlateSurface
+                                },
+                                border = BorderStroke(
+                                    width = if (isSelectedTarget) 1.5.dp else 1.dp,
+                                    color = if (isSelectedTarget) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                ),
+                                shape = RoundedCornerShape(14.dp),
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
-                                    Text(
-                                        text = rec.institution.name,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    StatusBadgePill(
-                                        text = "${rec.competitionLevel.label} • ${rec.fitScore}%",
-                                        containerColor = badgeBg,
-                                        contentColor = badgeFg,
-                                    )
-                                }
-                                Text(
-                                    text = "Jabatan Disarankan: ${rec.suggestedRoleHint} (Kuota: ${rec.institution.quota2026})",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                                rec.lowCompetitionReasons.forEach { reason ->
-                                    Text(
-                                        text = "• $reason",
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                }
-                                if (rec.cautionNote != null) {
-                                    Text(
-                                        text = "Catatan Syarat: ${rec.cautionNote}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.error,
-                                    )
-                                }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = "Kisaran Gaji: ${rec.institution.salaryRangeLabel}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    OutlinedButton(
-                                        onClick = {
-                                            targetInstId = rec.institution.id
-                                            onSaveProfile(
-                                                p.copy(
-                                                    targetInstitutionId = rec.institution.id,
-                                                    onboardingDone = true,
-                                                )
-                                            )
-                                        },
-                                        enabled = !isSelectedTarget,
-                                        modifier = Modifier
-                                            .height(48.dp)
-                                            .testTag("select_rec_${rec.institution.id}"),
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Text(if (isSelectedTarget) "Target Aktif" else "Pilih Target")
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = rec.position.positionTitle,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                            Text(
+                                                text = rec.institution.name.substringBefore(" ("),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        StatusBadgePill(
+                                            text = FormationMappingEngine.formatRatio(rec.avgHistoricalRatio),
+                                            containerColor = badgeBg,
+                                            contentColor = badgeFg,
+                                        )
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(
+                                            text = "Peluang ${rec.passingChancePct}% • Kuota 2026: ${rec.position.quota2026}",
+                                            style = CpnsTextStyles.timerStyle,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                        Text(
+                                            text = "Ambang SKD ~${rec.historicalMedianCutoffSkd}",
+                                            style = CpnsTextStyles.timerStyle,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    rec.activeAdvantages.firstOrNull()?.let { adv ->
+                                        Text(
+                                            text = "• $adv",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = rec.position.salaryRangeLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        OutlinedButton(
+                                            onClick = {
+                                                targetInstId = rec.institution.id
+                                                onSelectTargetPosition(rec.position)
+                                            },
+                                            enabled = !isSelectedTarget,
+                                            modifier = Modifier
+                                                .height(48.dp)
+                                                .testTag("select_rec_${rec.position.id}"),
+                                        ) {
+                                            Text(if (isSelectedTarget) "Target Aktif" else "Pilih Jabatan")
+                                        }
                                     }
                                 }
                             }
                         }
                     }
 
-                    val summaryForAi = recs.joinToString(" | ") {
-                        "${it.institution.name} (kuota ${it.institution.quota2026}, ${it.competitionLevel.label}, cocok ${it.fitScore}%): ${it.suggestedRoleHint}"
-                    }
                     Button(
-                        onClick = { onRequestFormationAdvice(summaryForAi) },
+                        onClick = onOpenFormationMapper,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("open_formation_mapper_button"),
+                    ) {
+                        Text("Buka Peta Rasio Pelamar Lengkap")
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            if (topMapped.isNotEmpty()) {
+                                onRequestPositionRatioComparison(topMapped)
+                            } else {
+                                onRequestFormationAdvice("Analisis jabatan minim pesaing untuk ${p.educationLevelEnum().label}")
+                            }
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
                             .testTag("request_formation_ai_button"),
                     ) {
-                        Text("Analisis Jabatan Sepi Peminat (AI Gemini)")
+                        Text("Bandingkan Top 3 Jabatan (AI Gemini)")
                     }
                     AiResponseBox(state = formationAdviceAiState)
                 }
@@ -357,7 +388,7 @@ fun ProfileAndEligibilityScreen(
 
             // 2. Profile & Eligibility Scanner Form
             item {
-                EditorialCard(elevation = 1.dp) {
+                EditorialCard {
                     Text(
                         text = "Pemindai Profil & Kelayakan Formasi 2026",
                         style = MaterialTheme.typography.titleLarge,

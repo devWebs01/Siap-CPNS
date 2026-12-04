@@ -47,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -61,8 +60,6 @@ import com.example.auth.GoogleSignInButton
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.IconBadgeSquare
 import com.example.ui.components.StatusBadgePill
-import com.example.ui.theme.HeroSkyEnd
-import com.example.ui.theme.HeroSkyStart
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
@@ -99,18 +96,15 @@ fun AuthScreen(
                     .padding(horizontal = 20.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                // Light Editorial Gateway Hero Card
+                // Warm Civic Paper Editorial Gateway Hero Card (flat hairline)
                 Surface(
                     shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 2.dp,
+                    shadowElevation = 0.dp,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(HeroSkyStart, HeroSkyEnd)))
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
                         Image(
                             painter = painterResource(id = R.drawable.img_hero_cpns_1796389218683),
                             contentDescription = "Ilustrasi Persiapan CPNS 2026",
@@ -118,7 +112,7 @@ fun AuthScreen(
                                 .matchParentSize()
                                 .clip(MaterialTheme.shapes.large),
                             contentScale = ContentScale.Crop,
-                            alpha = 0.14f,
+                            alpha = 0.08f,
                         )
                         Column(
                             modifier = Modifier
@@ -162,7 +156,7 @@ fun AuthScreen(
                 }
 
                 // Editorial Value Card
-                EditorialCard(elevation = 1.dp, contentPadding = 20.dp) {
+                EditorialCard(contentPadding = 20.dp) {
                     Text(
                         text = "Masuk & Siap Belajar Kurang dari 30 Menit",
                         style = MaterialTheme.typography.titleLarge,

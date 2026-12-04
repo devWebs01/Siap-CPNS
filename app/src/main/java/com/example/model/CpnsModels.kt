@@ -348,3 +348,47 @@ data class CpnsQuestion(
     val recommendedSeconds: Int,
     val figuralMatrix: FiguralMatrixSpec? = null,
 )
+
+data class HistoricalCycleRatio(
+    val year: Int,
+    val applicants: Int,
+    val quota: Int,
+    val cutoffSkd3x: Int,
+) {
+    val ratio: Double
+        get() = applicants.toDouble() / quota.coerceAtLeast(1)
+}
+
+enum class HistoricalTrendDirection(val label: String) {
+    MENURUN("Rasio Menurun"),
+    STABIL("Stabil"),
+    MENINGKAT("Pesaing Naik"),
+}
+
+enum class RatioCompetitionTier(val label: String) {
+    SANGAT_LONGGAR("Sangat Longgar"),
+    MINIM_PESAING("Minim Pesaing"),
+    SEDANG("Persaingan Sedang"),
+    KETAT("Sangat Ketat"),
+}
+
+data class FormationPositionSpec(
+    val id: String,
+    val institutionId: String,
+    val positionTitle: String,
+    val unitPlacement: String,
+    val educationLevels: List<EducationLevel>,
+    val majorGroups: List<MajorGroup>,
+    val minGpa: Double,
+    val minToefl: Int,
+    val acceptsToeflPrediction: Boolean,
+    val maxAge: Int,
+    val minHeightCm: Int,
+    val quota2026: Int,
+    val historicalCycles: List<HistoricalCycleRatio>,
+    val barrierFactors: List<String>,
+    val tmsRiskNote: String,
+    val salaryRangeLabel: String,
+    val specialAdvantageNote: String? = null,
+)
+

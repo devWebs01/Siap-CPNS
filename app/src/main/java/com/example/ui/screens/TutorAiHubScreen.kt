@@ -165,7 +165,7 @@ fun TutorAiHubScreen(
         ) {
             // 1. CLOSED-BOOK TEACH-BACK AI
             item {
-                EditorialCard(elevation = 1.dp) {
+                EditorialCard {
                     Image(
                         painter = painterResource(id = R.drawable.img_ai_teachback_1796389218608),
                         contentDescription = "Ilustrasi Teach-Back AI",
@@ -228,7 +228,7 @@ fun TutorAiHubScreen(
 
             // 2. PEMINDAI FOTO & TEKS SOAL (FILTER MATERI USANG + KONVERSI 1-KETUK)
             item {
-                EditorialCard(elevation = 1.dp) {
+                EditorialCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconBadgeSquare(
                             icon = Icons.Filled.DocumentScanner,
@@ -398,7 +398,7 @@ fun TutorAiHubScreen(
 
             // 3. PENGHUBUNG KONSEP & IMAJINASI AI
             item {
-                EditorialCard(elevation = 1.dp) {
+                EditorialCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconBadgeSquare(
                             icon = Icons.Filled.Lightbulb,

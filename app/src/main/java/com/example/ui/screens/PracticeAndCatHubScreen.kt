@@ -126,7 +126,7 @@ fun PracticeAndCatHubScreen(
         ) {
             // 1. SIMULASI CAT BKN MOBILE & JADWAL SESI ASLI
             item {
-                EditorialCard(elevation = 1.dp) {
+                EditorialCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -239,7 +239,7 @@ fun PracticeAndCatHubScreen(
                 var physDone1 by remember { mutableStateOf(false) }
                 var physDone2 by remember { mutableStateOf(false) }
 
-                EditorialCard(elevation = 1.dp) {
+                EditorialCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

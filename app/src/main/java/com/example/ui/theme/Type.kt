@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.example.R
 
@@ -25,38 +26,68 @@ val MonoFontFamily = FontFamily(
     Font(R.font.jetbrains_mono, FontWeight.Bold),
 )
 
+object CpnsTextStyles {
+    val timerStyle = TextStyle(
+        fontFamily = MonoFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        fontFeatureSettings = "tnum",
+    )
+
+    val scoreStyle = TextStyle(
+        fontFamily = DisplayFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.02).em,
+        fontFeatureSettings = "tnum",
+    )
+
+    val passageStyle = TextStyle(
+        fontFamily = BodyFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 24.sp, // 1.5em comfortable passage line-height
+    )
+}
+
 val AppTypography = Typography(
     displaySmall = TextStyle(
         fontFamily = DisplayFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 28.sp,
-        lineHeight = 36.sp,
-        letterSpacing = (-0.5).sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.02).em,
+        fontFeatureSettings = "tnum",
     ),
     headlineMedium = TextStyle(
         fontFamily = DisplayFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
-        lineHeight = 30.sp,
-        letterSpacing = (-0.25).sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.02).em,
     ),
     headlineSmall = TextStyle(
         fontFamily = DisplayFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
-        lineHeight = 25.sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.02).em,
     ),
     titleLarge = TextStyle(
         fontFamily = DisplayFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
-        lineHeight = 25.sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.02).em,
     ),
     titleMedium = TextStyle(
         fontFamily = DisplayFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 15.5.sp,
         lineHeight = 22.sp,
+        letterSpacing = (-0.01).em,
     ),
     titleSmall = TextStyle(
         fontFamily = BodyFontFamily,
@@ -64,12 +95,7 @@ val AppTypography = Typography(
         fontSize = 13.5.sp,
         lineHeight = 19.sp,
     ),
-    bodyLarge = TextStyle(
-        fontFamily = BodyFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.5.sp,
-        lineHeight = 24.sp,
-    ),
+    bodyLarge = CpnsTextStyles.passageStyle,
     bodyMedium = TextStyle(
         fontFamily = BodyFontFamily,
         fontWeight = FontWeight.Normal,

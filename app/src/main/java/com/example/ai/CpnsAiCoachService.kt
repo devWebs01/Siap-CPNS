@@ -278,6 +278,44 @@ class CpnsAiCoachService {
         }
     }
 
+    fun streamPositionRatioComparison(
+        profile: UserStudyProfile,
+        positionsSummary: String,
+        latestSkdScore: Int?,
+    ): Flow<String> = flow {
+        val age = 2026 - profile.birthYear
+        val prompt = """
+            Anda adalah Analis Strategi Formasi CPNS 2026 berbasis data historis BKN (2021–2024) dan kuota 2026 (24 instansi pusat).
+            Profil peserta:
+            - Jenjang & Prodi: ${profile.educationLevelEnum().label} — "${profile.studyProgram.ifBlank { profile.majorGroupEnum().label }}"
+            - IPK: ${String.format("%.2f", profile.gpa)} | Usia 21 Des 2026: $age th | TOEFL: ${profile.toeflScore} | Tinggi: ${profile.heightCm} cm
+            - Skor SKD terbaru/2024: ${latestSkdScore?.toString() ?: "Belum tes"}
+            Kandidat jabatan rasio terendah:
+            $positionsSummary
+
+            Tugas Anda (maksimal 150 kata, padat):
+            1) Rekomendasikan 1 pilihan UTAMA dan 1 cadangan dengan kombinasi rasio pelamar terendah + peluang tembus 3x formasi tertinggi bagi profil ini.
+            2) Bandingkan kesiapan skor SKD peserta terhadap ambang historis 3x formasi jabatan tersebut dan jelaskan poin krusial SKB (60%).
+            3) Sebutkan 1 jebakan TMS paling fatal yang wajib dicek di SSCASN sebelum mengunci jabatan.
+            Jangan mengarang angka pelamar 2026 yang belum dirilis SSCASN; gunakan data rasio historis 2021–2024 yang tersedia.
+        """.trimIndent()
+
+        val accumulated = StringBuilder()
+        runWithFallback { model ->
+            accumulated.clear()
+            model.generateContentStream(prompt).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    accumulated.append(delta)
+                    emit(accumulated.toString())
+                }
+            }
+        }
+        if (accumulated.isBlank()) {
+            error("Model AI mengembalikan respons kosong.")
+        }
+    }
+
     fun streamAuditPastedQuestion(pastedText: String): Flow<String> = flow {
         val prompt = """
             Audit soal latihan CPNS berikut terhadap kisi-kisi resmi KepmenPANRB Nomor 674 Tahun 2026:

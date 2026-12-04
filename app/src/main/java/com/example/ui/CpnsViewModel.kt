@@ -11,10 +11,13 @@ import com.example.engine.Cpns2026Catalog
 import com.example.engine.DetectedWeakness
 import com.example.engine.EligibilityAndDecisionEngine
 import com.example.engine.EligibilityReport
+import com.example.engine.FormationMappingEngine
+import com.example.engine.MappedPositionRecommendation
 import com.example.engine.QuestionBank2026
 import com.example.engine.SpacedRepetitionEngine
 import com.example.engine.WeaknessAndLoadEngine
 import com.example.model.CpnsQuestion
+import com.example.model.FormationPositionSpec
 import com.example.model.SessionType
 import com.example.model.SkillTier
 import com.example.model.SpacedCardProgress
@@ -65,6 +68,8 @@ data class DashboardDerivedState(
     val sessions: List<StudySessionRecord>,
     val weaknesses: List<DetectedWeakness>,
     val loadStatus: CognitiveLoadStatus,
+    val latestSkdScore: Int? = null,
+    val topLowRatioPositions: List<MappedPositionRecommendation> = emptyList(),
 )
 
 class CpnsViewModel(
@@ -96,6 +101,8 @@ class CpnsViewModel(
     val kdkmpTpkScore: StateFlow<Int> = _kdkmpTpkScore.asStateFlow()
     private val _auditObsoleteDetected = MutableStateFlow(false)
     val auditObsoleteDetected: StateFlow<Boolean> = _auditObsoleteDetected.asStateFlow()
+    private val _selectedPositionId = MutableStateFlow<String?>(null)
+    val selectedPositionId: StateFlow<String?> = _selectedPositionId.asStateFlow()
     private val _statusBanner = MutableStateFlow<String?>(null)
     val statusBanner: StateFlow<String?> = _statusBanner.asStateFlow()
 
@@ -209,6 +216,14 @@ class CpnsViewModel(
                     sessionAccuracyDropPct = accDrop,
                     deficitSubtest = deficitSubtest,
                 )
+                val latestSkd = sessions.firstOrNull {
+                    it.sessionType == "TRYOUT_SKD_CAT" || it.sessionType == "DIAGNOSTIC_2026"
+                }?.totalScore?.toInt()
+                val topLowRatio = FormationMappingEngine.topLowestRatioEligible(
+                    profile = profile,
+                    latestSkdScore = latestSkd,
+                    limit = 5,
+                )
                 FirestoreUiState.Success(
                     DashboardDerivedState(
                         profile = profile,
@@ -218,6 +233,8 @@ class CpnsViewModel(
                         sessions = sessions,
                         weaknesses = weaknesses,
                         loadStatus = load,
+                        latestSkdScore = latestSkd,
+                        topLowRatioPositions = topLowRatio,
                     )
                 )
             }
@@ -333,6 +350,23 @@ class CpnsViewModel(
                 }
                 .onFailure { err ->
                     _statusBanner.value = err.localizedMessage ?: "Gagal menyimpan profil."
+                }
+        }
+    }
+
+    fun selectTargetPosition(position: FormationPositionSpec, currentProfile: UserStudyProfile) {
+        _selectedPositionId.value = position.id
+        viewModelScope.launch {
+            val updated = currentProfile.copy(
+                targetInstitutionId = position.institutionId,
+                onboardingDone = true,
+            )
+            repository.saveProfile(updated)
+                .onSuccess {
+                    _statusBanner.value = "Target jabatan dikunci: ${position.positionTitle.substringBefore(" (")}."
+                }
+                .onFailure { err ->
+                    _statusBanner.value = err.localizedMessage ?: "Gagal mengunci jabatan target."
                 }
         }
     }
@@ -523,6 +557,37 @@ class CpnsViewModel(
             } catch (e: Exception) {
                 Log.e(TAG, "Formation match AI failed", e)
                 _formationAdviceAiState.value = AiStreamState.Error(e.localizedMessage ?: "Gagal menganalisis rekomendasi formasi.")
+            }
+        }
+    }
+
+    fun generatePositionRatioComparison(
+        profile: UserStudyProfile,
+        positions: List<MappedPositionRecommendation>,
+        latestSkdScore: Int?,
+    ) {
+        if (positions.isEmpty()) return
+        val summary = positions.take(3).joinToString("\n") { rec ->
+            val ratioLabel = FormationMappingEngine.formatRatio(rec.avgHistoricalRatio)
+            "- ${rec.position.positionTitle} (${rec.institution.name}): Rasio historis $ratioLabel, Peluang ${rec.passingChancePct}%, Kuota 2026 ${rec.position.quota2026}, Ambang SKD historis ${rec.historicalMedianCutoffSkd}, Risiko TMS: ${rec.position.tmsRiskNote}"
+        }
+        viewModelScope.launch {
+            _formationAdviceAiState.value = AiStreamState.Loading
+            try {
+                var latest = ""
+                aiService.streamPositionRatioComparison(profile, summary, latestSkdScore).collect { partial ->
+                    latest = partial
+                    _formationAdviceAiState.value = AiStreamState.Streaming(partial)
+                }
+                _formationAdviceAiState.value = AiStreamState.Success(latest)
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Position ratio AI timed out", e)
+                _formationAdviceAiState.value = AiStreamState.Error("Perbandingan jabatan AI habis waktu. Coba lagi.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Position ratio AI failed", e)
+                _formationAdviceAiState.value = AiStreamState.Error(e.localizedMessage ?: "Gagal membandingkan jabatan.")
             }
         }
     }

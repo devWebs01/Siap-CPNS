@@ -2,35 +2,53 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// UI/UX Pro Max Light Palette — Data-Dense Dashboard & Editorial Precision (WCAG 4.5:1+)
-val CobaltPrimary = Color(0xFF1E40AF)
-val CobaltPrimaryDeep = Color(0xFF1E3A8A)
-val CobaltPrimaryContainer = Color(0xFFDBEAFE)
-val OnCobaltPrimaryContainer = Color(0xFF1E3A8A)
-
-val AmberSecondary = Color(0xFFD97706)
-val AmberBright = Color(0xFFF59E0B)
-val AmberContainer = Color(0xFFFEF3C7)
-val OnAmberContainer = Color(0xFF78350F)
-
-val EmeraldTertiary = Color(0xFF0D9488)
-val EmeraldContainer = Color(0xFFCCFBF1)
-val OnEmeraldContainer = Color(0xFF064E3B)
-
-val AlabasterBackground = Color(0xFFF8FAFC)
+// Taste Skill — Warm Civic Paper (Light) & Obsidian Ink (Dark) Palette
+val WarmAlabasterBackground = Color(0xFFF8F7F4)
 val PureWhiteSurface = Color(0xFFFFFFFF)
-val SoftIceSurfaceVariant = Color(0xFFE9EEF6)
-val SoftBorderLight = Color(0xFFE2E8F0)
-val CobaltBorderLight = Color(0xFFDBEAFE)
+val SoftPaperVariant = Color(0xFFF1EFEA)
+val HairlineBorderLight = Color(0xFFE5E2DC)
 
-val TextPrimaryLight = Color(0xFF0F172A)
-val TextSecondaryLight = Color(0xFF475569)
+val PrimaryInkLight = Color(0xFF111827)
+val SecondaryInkLight = Color(0xFF4B5563)
 
-val ErrorCrimson = Color(0xFFDC2626)
-val ErrorContainerLight = Color(0xFFFEE2E2)
-val OnErrorContainerLight = Color(0xFF7F1D1D)
+// Single Primary Brand Accent: Deep Civic Cobalt
+val DeepCivicCobalt = Color(0xFF1D4ED8)
+val CobaltContainerLight = Color(0xFFDBEAFE)
+val OnCobaltContainerLight = Color(0xFF1E3A8A)
 
-// Soft tinted accent backgrounds for Light Hero & Metric Surfaces
-val HeroSkyStart = Color(0xFFEFF6FF)
-val HeroSkyEnd = Color(0xFFFFFFFF)
-val SoftSlateSurface = Color(0xFFF1F5F9)
+// Strict Semantic Exam Status Indicators
+val PassGreen = Color(0xFF15803D)
+val PassGreenContainer = Color(0xFFDCFCE7)
+val OnPassGreenContainer = Color(0xFF14532D)
+
+val WarningAmber = Color(0xFFB45309)
+val WarningAmberContainer = Color(0xFFFEF3C7)
+val OnWarningAmberContainer = Color(0xFF78350F)
+
+val AlertCrimson = Color(0xFFB91C1C)
+val AlertCrimsonContainer = Color(0xFFFEE2E2)
+val OnAlertCrimsonContainer = Color(0xFF7F1D1D)
+
+// Obsidian Ink (Dark Theme) Tokens
+val ObsidianBackground = Color(0xFF0F1115)
+val ObsidianSurface = Color(0xFF171A21)
+val ObsidianSurfaceVariant = Color(0xFF222731)
+val ObsidianHairline = Color(0xFF2E3440)
+val ObsidianInkPrimary = Color(0xFFF3F4F6)
+val ObsidianInkSecondary = Color(0xFF9CA3AF)
+val CobaltDarkPrimary = Color(0xFF60A5FA)
+val CobaltDarkContainer = Color(0xFF1E3A8A)
+val PassGreenDark = Color(0xFF4ADE80)
+val PassGreenDarkContainer = Color(0xFF14532D)
+val WarningAmberDark = Color(0xFFFBBF24)
+val WarningAmberDarkContainer = Color(0xFF78350F)
+val AlertCrimsonDark = Color(0xFFF87171)
+val AlertCrimsonDarkContainer = Color(0xFF7F1D1D)
+
+// Compatibility aliases used across screens & charts
+val CobaltPrimary = DeepCivicCobalt
+val AmberSecondary = WarningAmber
+val EmeraldTertiary = PassGreen
+val ErrorCrimson = AlertCrimson
+val SoftBorderLight = HairlineBorderLight
+val SoftSlateSurface = SoftPaperVariant

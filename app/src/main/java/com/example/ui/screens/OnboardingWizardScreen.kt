@@ -66,6 +66,7 @@ import com.example.engine.CheckSeverity
 import com.example.engine.CompetitionLevel
 import com.example.engine.Cpns2026Catalog
 import com.example.engine.EligibilityAndDecisionEngine
+import com.example.engine.FormationMappingEngine
 import com.example.model.AccreditationLevel
 import com.example.model.EducationLevel
 import com.example.model.EmploymentStatus
@@ -458,7 +459,7 @@ fun OnboardingWizardScreen(
 
                     2 -> {
                         val draft = buildDraftProfile(markDone = false)
-                        val matchingRecs = EligibilityAndDecisionEngine.buildFormationRecommendations(draft).take(3)
+                        val mappedTop = FormationMappingEngine.topLowestRatioEligible(draft, limit = 3)
                         val filteredInstitutions = Cpns2026Catalog.institutions.filter { inst ->
                             val levelMatches = education in inst.supportedLevels
                             val queryMatches = instSearchQuery.isBlank() ||
@@ -481,13 +482,14 @@ fun OnboardingWizardScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
-                                    text = "Saran Formasi Minim Pesaing untuk ${education.label}:",
+                                    text = "Rasio Pelamar Historis Terendah untuk ${education.label}:",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 )
-                                matchingRecs.forEach { rec ->
+                                mappedTop.forEach { rec ->
+                                    val ratio = FormationMappingEngine.formatRatio(rec.avgHistoricalRatio)
                                     Text(
-                                        text = "• ${rec.institution.name.substringBefore(" (")} (${rec.competitionLevel.label}, Kuota ${rec.institution.quota2026}) — ${rec.suggestedRoleHint}",
+                                        text = "• ${rec.position.positionTitle.substringBefore(" (")} (${rec.institution.name.substringBefore(" (")}) — Rasio $ratio • Peluang ${rec.passingChancePct}%",
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                 }

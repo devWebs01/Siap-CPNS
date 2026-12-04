@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,26 +24,28 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.CpnsTextStyles
 
 @Composable
 fun EditorialCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
-    elevation: Dp = 1.dp,
+    elevation: Dp = 0.dp, // Taste Skill: flat surfaces with 1dp hairline borders
     contentPadding: Dp = 18.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = elevation),
+    Surface(
+        color = containerColor,
+        shadowElevation = elevation,
+        tonalElevation = 0.dp,
         border = BorderStroke(1.dp, borderColor),
         shape = MaterialTheme.shapes.large,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier.padding(contentPadding),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
     }
@@ -95,26 +95,27 @@ fun MetricKpiTile(
     statusText: String,
     isPositive: Boolean,
     modifier: Modifier = Modifier,
+    isWarning: Boolean = false,
 ) {
-    val bgColor = if (isPositive) {
-        MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
-    } else {
-        MaterialTheme.colorScheme.surface
+    val bgColor = when {
+        isPositive -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
+        isWarning -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+        else -> MaterialTheme.colorScheme.surface
     }
-    val borderColor = if (isPositive) {
-        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
-    } else {
-        MaterialTheme.colorScheme.outlineVariant
+    val borderColor = when {
+        isPositive -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
+        isWarning -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+        else -> MaterialTheme.colorScheme.outlineVariant
     }
-    val accentColor = if (isPositive) {
-        MaterialTheme.colorScheme.onTertiaryContainer
-    } else {
-        MaterialTheme.colorScheme.primary
+    val accentColor = when {
+        isPositive -> MaterialTheme.colorScheme.tertiary
+        isWarning -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.primary
     }
 
     Surface(
         color = bgColor,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, borderColor),
         modifier = modifier,
     ) {
@@ -130,14 +131,13 @@ fun MetricKpiTile(
             )
             Text(
                 text = valueText,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = CpnsTextStyles.scoreStyle,
                 color = accentColor,
             )
             Text(
                 text = statusText,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isPositive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = accentColor,
             )
         }
     }
