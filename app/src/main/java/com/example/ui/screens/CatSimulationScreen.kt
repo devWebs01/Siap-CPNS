@@ -329,9 +329,12 @@ private fun CatTelemetryCounter(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "1. Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "2. Standard Phone 390dp", widthDp = 390, heightDp = 844, showBackground = true)
+@Preview(name = "3. Large Font Accessibility", widthDp = 360, heightDp = 800, fontScale = 1.3f, showBackground = true)
+@Preview(name = "4. Tablet / Foldable 840dp", widthDp = 840, heightDp = 600, showBackground = true)
 @Composable
-private fun CatSimulationScreenPreview() {
+private fun CatSimulationMultiDevicePreview() {
     val sampleQuestions = remember {
         List(110) { idx ->
             CpnsQuestion(

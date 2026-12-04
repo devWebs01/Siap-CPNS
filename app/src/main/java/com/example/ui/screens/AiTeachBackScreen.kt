@@ -52,6 +52,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ui.AiStreamState
 import com.example.ui.TeachBackMessage
+import com.example.ui.components.AiResponseBox
 import com.example.ui.components.StatusBadgePill
 import com.example.ui.theme.CpnsTextStyles
 import com.example.ui.theme.SiapCpnsTheme

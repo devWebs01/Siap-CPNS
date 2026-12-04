@@ -89,6 +89,7 @@ import com.example.model.StudySessionRecord
 import com.example.model.Subtest
 import com.example.model.UserStudyProfile
 import com.example.ui.AiStreamState
+import com.example.ui.components.AiResponseBox
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.FiguralMatrixBoard
 import com.example.ui.components.MatrixOptionPreview
@@ -234,6 +235,15 @@ fun ActiveQuizScreen(
                             }
                         }
                     },
+                )
+                val progressFraction = (currentIndex + 1).toFloat() / questions.size.toFloat()
+                LinearProgressIndicator(
+                    progress = { progressFraction },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
             }
@@ -1114,7 +1124,10 @@ private fun QuizResultSummary(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "1. Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "2. Standard Phone 390dp", widthDp = 390, heightDp = 844, showBackground = true)
+@Preview(name = "3. Large Font Accessibility", widthDp = 360, heightDp = 800, fontScale = 1.3f, showBackground = true)
+@Preview(name = "4. Tablet / Foldable 840dp", widthDp = 840, heightDp = 600, showBackground = true)
 @Composable
 private fun PracticeWorkspaceScreenPreview() {
     val sampleQ = CpnsQuestion(

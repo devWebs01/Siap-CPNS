@@ -27,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -214,20 +215,16 @@ private fun MainScaffoldPreview() {
             onSelectTab = {},
             subtitle = "Kemenhut • Jalur Umum",
         ) {
-            TodayDashboardContent(
-                countdownText = "SKD 2026: H-60 (2 Feb 2027)",
-                tierLabel = "Jalur Menengah",
-                twkScore = 75,
-                tiuScore = 75,
-                tkpScore = 173,
-                twkGate = 65,
-                tiuGate = 80,
-                tkpGate = 166,
-                dueCardsCount = 8,
-                onStartDueReview = {},
-                onStartMainBlock = {},
-                onOpenTeachBack = {},
-            )
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                Text(
+                    text = "Pratinjau Utama CPNS 2026",
+                    modifier = Modifier.padding(24.dp),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
         }
     }
 }

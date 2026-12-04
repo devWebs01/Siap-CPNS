@@ -76,6 +76,7 @@ import com.example.model.HistoricalTrendDirection
 import com.example.model.RatioCompetitionTier
 import com.example.model.UserStudyProfile
 import com.example.ui.AiStreamState
+import com.example.ui.components.AiResponseBox
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.FormationRatioChart
 import com.example.ui.components.IconBadgeSquare

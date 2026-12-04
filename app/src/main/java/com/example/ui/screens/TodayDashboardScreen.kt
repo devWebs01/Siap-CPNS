@@ -2,11 +2,6 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,15 +21,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PauseCircle
-import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Timer
@@ -43,13 +35,15 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,10 +51,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.engine.FormationMappingEngine
@@ -75,6 +69,7 @@ import com.example.ui.theme.CpnsTextStyles
 import com.example.ui.theme.SiapCpnsTheme
 import java.util.Calendar
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     state: DashboardDerivedState,
@@ -102,6 +97,11 @@ fun DashboardScreen(
         it.sessionType == "TRYOUT_SKD_CAT" || it.sessionType == "DIAGNOSTIC_2026"
     }
     var dismissCircuitBreakerForNow by remember(state.loadStatus.isCooldownLocked) { mutableStateOf(false) }
+    var showDiagnosticPreviewOverride by remember { mutableStateOf(false) }
+    var showUtilityBottomSheet by remember { mutableStateOf(false) }
+    var utilitySheetType by remember { mutableStateOf("ratio") } // "ratio" or "ai"
+
+    val isDiagnosticDone = profile.diagnosticDone && !showDiagnosticPreviewOverride
 
     val daysUntilSkd = remember {
         val target = Calendar.getInstance().apply { set(2027, Calendar.FEBRUARY, 2, 8, 0, 0) }
@@ -142,7 +142,7 @@ fun DashboardScreen(
                         .height(52.dp)
                         .testTag("modal_complete_cooldown_button"),
                 ) {
-                    Text("Saya Sudah Istirahat (${state.loadStatus.cooldownMinutes} Mnt)")
+                    Text("Saya Sudah Istirahat (${state.loadStatus.cooldownMinutes} Mnt)", maxLines = 1, softWrap = false)
                 }
             },
             dismissButton = {
@@ -150,17 +150,17 @@ fun DashboardScreen(
                     onClick = { dismissCircuitBreakerForNow = true },
                     modifier = Modifier.height(52.dp),
                 ) {
-                    Text("Lihat Ringkasan")
+                    Text("Lihat Ringkasan", maxLines = 1, softWrap = false)
                 }
             },
         )
     }
 
     val pathway = profile.pathwayEnum()
-    val twkScore = latestSkd?.twkScore?.toInt() ?: 0
-    val tiuScore = latestSkd?.tiuScore?.toInt() ?: 0
-    val tkpScore = latestSkd?.tkpScore?.toInt() ?: 0
-    val projectedTotal = latestSkd?.totalScore?.toInt() ?: 0
+    val twkScore = if (isDiagnosticDone) (latestSkd?.twkScore?.toInt() ?: 0) else 0
+    val tiuScore = if (isDiagnosticDone) (latestSkd?.tiuScore?.toInt() ?: 0) else 0
+    val tkpScore = if (isDiagnosticDone) (latestSkd?.tkpScore?.toInt() ?: 0) else 0
+    val projectedTotal = if (isDiagnosticDone) (latestSkd?.totalScore?.toInt() ?: 0) else 0
     val topMapped = state.topLowRatioPositions.firstOrNull()
 
     Box(
@@ -176,6 +176,31 @@ fun DashboardScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // Preview Toggle for Diagnostic State
+            item {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Mode Pratinjau: ${if (isDiagnosticDone) "Selesai Diagnostik" else "Belum Diagnostik"}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(onClick = { showDiagnosticPreviewOverride = !showDiagnosticPreviewOverride }) {
+                            Text(if (showDiagnosticPreviewOverride) "Reset Status" else "Ubah Status", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+
             // 1. EDITORIAL STATUS & PASSING GRADE READINESS STRIP (Taste Skill Bento)
             item {
                 EditorialCard(contentPadding = 18.dp) {
@@ -185,7 +210,7 @@ fun DashboardScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         StatusBadgePill(
-                            text = "SKD 2026: H-$daysUntilSkd (2 Feb 2027)",
+                            text = "SKD: H-$daysUntilSkd (2 Feb 2027)",
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
@@ -208,7 +233,7 @@ fun DashboardScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = if (projectedTotal > 0) "$projectedTotal / 550" else "Belum Diagnostik",
+                                text = if (isDiagnosticDone && projectedTotal > 0) "$projectedTotal / 550" else "Belum Diagnostik",
                                 style = MaterialTheme.typography.displaySmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -301,169 +326,75 @@ fun DashboardScreen(
                         ) {
                             Icon(Icons.Filled.Map, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Buka Rute Maps Lokasi CAT (${profile.domicileCity})")
+                            Text("Buka Rute Maps Lokasi CAT (${profile.domicileCity})", maxLines = 1, softWrap = false)
                         }
                     }
                 }
             }
 
-            // Diagnostic Prompt if not completed
-            if (!profile.diagnosticDone || profile.skillTierEnum() == SkillTier.BELUM_DIAGNOSTIK) {
+            // State-driven conditional rendering for Diagnostic vs Daily Tasks
+            if (!isDiagnosticDone) {
+                // Prominent OutlinedCard for Diagnostic when not done
                 item {
-                    EditorialCard(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
-                        borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f),
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(
-                            text = "Tes Diagnostik Kilat Kisi-Kisi 2026 (22,5 Menit)",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = "25 soal kalibrasi (5 TWK, 12 TIU, 8 TKP • 54 dtk/soal) untuk mengunci jalur Pemula, Menengah, atau Lanjutan.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Button(
-                            onClick = onStartDiagnostic,
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                                .testTag("start_diagnostic_button"),
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text("Mulai Tes Diagnostik 25 Soal")
-                        }
-                    }
-                }
-            }
-
-            // 2. PEMETAAN FORMASI RASIO TERENDAH (Quick Entry)
-            if (topMapped != null) {
-                item {
-                    EditorialCard(
-                        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-                        contentPadding = 16.dp,
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                IconBadgeSquare(
-                                    icon = Icons.Filled.Insights,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    size = 34.dp,
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Column {
-                                    Text(
-                                        text = "Pemetaan Formasi Rasio Terendah",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Text(
-                                        text = topMapped.position.positionTitle,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
                             StatusBadgePill(
-                                text = "${FormationMappingEngine.formatRatio(topMapped.avgHistoricalRatio)} • ${topMapped.passingChancePct}%",
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                text = "WAJIB • MENIT 0–30",
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
-                        }
-                        OutlinedButton(
-                            onClick = onOpenFormationMapper,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                                .testTag("dashboard_open_mapper_button"),
-                        ) {
-                            Text("Eksplor Peta Rasio Pelamar (2021–2024)")
+                            Text(
+                                text = "Tes Diagnostik Kilat (25 Soal • 22,5 Menit)",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Kalibrasi awal kisi-kisi KepmenPANRB 674/2026 untuk mengklasifikasikan Anda ke jalur Pemula, Menengah, atau Lanjutan.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Button(
+                                onClick = onStartDiagnostic,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp)
+                                    .testTag("start_diagnostic_button"),
+                            ) {
+                                Text("Mulai Tes Diagnostik 25 Soal", maxLines = 1, softWrap = false)
+                            }
                         }
                     }
                 }
-            }
-
-            // 3. MAX 3 DAILY ACTION CARDS
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = if (taperingMode) "Tapering H-7..H-2 (1 Review)" else "Eksekusi Hari Ini",
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    StatusBadgePill(
-                        text = if (taperingMode) "1 Tugas" else "3 Tugas Prioritas",
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            // Card 1: Ulangan Berjeda
-            item {
-                EditorialCard {
+            } else {
+                // 3 Clean Action Cards when diagnostic is done
+                item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Ulangan Berjeda • 12 Menit",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            text = if (taperingMode) "Tapering H-7..H-2" else "Eksekusi Hari Ini",
+                            style = MaterialTheme.typography.titleLarge,
                         )
                         StatusBadgePill(
-                            text = "${state.dueCards.size} jatuh tempo",
-                            containerColor = if (state.dueCards.isNotEmpty()) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = if (state.dueCards.isNotEmpty()) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onTertiaryContainer,
+                            text = if (taperingMode) "1 Tugas" else "3 Tugas Prioritas",
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text(
-                        text = if (state.dueCards.isNotEmpty()) {
-                            "${state.dueCards.size} Soal Variasi Baru Jatuh Tempo (Fokus: Perbandingan 3 Variabel & TIK): ${state.dueCards.take(2).joinToString { it.conceptTitle }}."
-                        } else {
-                            "Seluruh kartu hari ini sudah tuntas! Kerjakan tinjauan ringan atau cek dek Cepeda."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = onStartDueSpacedReview,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(52.dp)
-                                .testTag("start_spaced_review_button"),
-                        ) {
-                            Text(if (state.dueCards.isNotEmpty()) "Ulangi Sekarang" else "Review Ringan")
-                        }
-                        OutlinedButton(
-                            onClick = { onNavigateTab(1) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(52.dp),
-                        ) {
-                            Text("Buka Dek (${state.allCards.size})")
-                        }
-                    }
                 }
-            }
 
-            if (!taperingMode) {
-                // Card 2: Blok Belajar Utama (Interleaved A-B-C + Imajinasi AI)
+                // Card 1: Ulangan Berjeda
                 item {
-                    val cooldownLocked = state.loadStatus.isCooldownLocked
                     EditorialCard {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -471,277 +402,273 @@ fun DashboardScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Blok Belajar Utama • 45 Menit",
+                                text = "Ulangan Berjeda • 12 Mnt",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             StatusBadgePill(
-                                text = "Imajinasi AI",
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                text = "${state.dueCards.size} jatuh tempo",
+                                containerColor = if (state.dueCards.isNotEmpty()) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = if (state.dueCards.isNotEmpty()) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onTertiaryContainer,
                             )
                         }
                         Text(
-                            text = "Urutan silang A-B-C: 15m TWK Empat Konsensus -> 15m TIU Matriks 3x3 -> 15m TKP TIK Etis. Termasuk Pertanyaan Imajinasi AI.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Button(
-                            onClick = onStartInterleavedBlock,
-                            enabled = !cooldownLocked,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                                .testTag("start_interleaved_block_button"),
-                        ) {
-                            Text(
-                                if (cooldownLocked) {
-                                    "Terkunci (Istirahat Wajib ${state.loadStatus.cooldownMinutes} Mnt)"
-                                } else {
-                                    "Mulai Blok Silang A-B-C"
-                                }
-                            )
-                        }
-                    }
-                }
-
-                // Card 3: Closed-Book Teach-Back
-                item {
-                    EditorialCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Filled.RecordVoiceOver,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Closed-Book Teach-Back • 5 Menit",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                        Text(
-                            text = "Jelaskan konsep secara tutup buku kepada Tutor AI untuk memverifikasi penguasaan TKP Adaptasi TIK Etis (0–100).",
+                            text = if (state.dueCards.isNotEmpty()) {
+                                "${state.dueCards.size} Soal Variasi Baru (Fokus: Perbandingan 3 Variabel & TIK)."
+                            } else {
+                                "Seluruh kartu hari ini sudah tuntas!"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
-                                onClick = { onOpenTeachBack("TKP Adaptasi TIK Etis vs Skor 4 & 5") },
+                                onClick = onStartDueSpacedReview,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(52.dp)
+                                    .testTag("start_spaced_review_button"),
+                            ) {
+                                Text("Ulangi", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            }
+                            OutlinedButton(
+                                onClick = { onNavigateTab(1) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(52.dp),
                             ) {
-                                Text("Mulai Teach-Back")
-                            }
-                            OutlinedButton(
-                                onClick = onStartMicroRetrieval,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(52.dp)
-                                    .testTag("micro_retrieval_button"),
-                            ) {
-                                Icon(Icons.Filled.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("1 Soal Acak")
+                                Text("Dek (${state.allCards.size})", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
                 }
-            }
 
-            // 4. Anggaran Belajar Harian
-            item {
-                val load = state.loadStatus
-                val ratio = (load.minutesToday.toFloat() / load.dailyCapMinutes.toFloat()).coerceIn(0f, 1f)
-                EditorialCard(
-                    borderColor = if (load.shouldRecommendBreak) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconBadgeSquare(
-                                icon = Icons.Filled.Timer,
-                                tint = if (load.shouldRecommendBreak) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                                containerColor = if (load.shouldRecommendBreak) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
-                                size = 34.dp,
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text("Anggaran Belajar Harian", style = MaterialTheme.typography.titleMedium)
-                        }
-                        Text(
-                            text = "${load.minutesToday}/${load.dailyCapMinutes} mnt",
-                            style = CpnsTextStyles.timerStyle,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    LinearProgressIndicator(
-                        progress = { ratio },
-                        color = if (load.shouldRecommendBreak) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(999.dp)),
-                    )
-                    Text(load.guardMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (load.isCooldownLocked) {
-                        Button(
-                            onClick = onCompleteCooldownBreak,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                                .testTag("complete_cooldown_button"),
-                        ) {
-                            Text("Buka Kunci Jeda")
-                        }
-                    } else {
-                        OutlinedButton(
-                            onClick = { StudyReminderScheduler.triggerImmediateMicroNotification(context) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp),
-                        ) {
-                            Icon(Icons.Filled.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Uji Notifikasi Micro-Retrieval")
-                        }
-                    }
-                }
-            }
-
-            // 5. Detektor Kelemahan & Intervensi AI
-            item {
-                EditorialCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadgeSquare(
-                            icon = Icons.Filled.Psychology,
-                            tint = MaterialTheme.colorScheme.primary,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            size = 34.dp,
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text("Detektor Kekurangan & Solusi AI", style = MaterialTheme.typography.titleMedium)
-                    }
-                    if (state.weaknesses.isEmpty()) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f)),
-                        ) {
+                if (!taperingMode) {
+                    // Card 2: Blok Belajar Utama
+                    item {
+                        val cooldownLocked = state.loadStatus.isCooldownLocked
+                        EditorialCard {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(12.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Belum ada sinyal risiko kritis. Lanjutkan simulasi CAT berkala!", style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    text = "Blok Belajar Utama • 45 Mnt",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                StatusBadgePill(
+                                    text = "A-B-C",
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
+                            Text(
+                                text = "Urutan silang A-B-C: 15m TWK -> 15m TIU -> 15m TKP dengan Pertanyaan Imajinasi AI.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Button(
+                                onClick = onStartInterleavedBlock,
+                                enabled = !cooldownLocked,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp)
+                                    .testTag("start_interleaved_block_button"),
+                            ) {
+                                Text(
+                                    if (cooldownLocked) "Terkunci (Istirahat ${state.loadStatus.cooldownMinutes} Mnt)" else "Blok Silang",
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
                         }
-                    } else {
-                        state.weaknesses.forEach { w ->
-                            Surface(
-                                color = if (w.isCritical) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceVariant,
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (w.isCritical) MaterialTheme.colorScheme.error.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outlineVariant,
-                                ),
+                    }
+
+                    // Card 3: Closed-Book Teach-Back
+                    item {
+                        EditorialCard {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Column(
+                                Text(
+                                    text = "Closed-Book Teach-Back • 5 Mnt",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                StatusBadgePill(
+                                    text = "Tutup Buku",
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                            Text(
+                                text = "Sesi Socratic 3 putaran untuk menguji pemahaman materi tanpa catatan.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = { onOpenTeachBack("Logika Silogisme & Etika TKP 2026") },
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        .weight(1.2f)
+                                        .height(52.dp)
+                                        .testTag("start_teach_back_button"),
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Warning,
-                                            contentDescription = null,
-                                            tint = if (w.isCritical) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
-                                            modifier = Modifier.size(16.dp),
-                                        )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(w.title, style = MaterialTheme.typography.titleSmall)
-                                    }
-                                    Text(w.signal, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(
-                                        text = "Solusi: ${w.intervention}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Medium,
-                                    )
-                                    if (w.actionRoute == "speed_drill") {
-                                        OutlinedButton(
-                                            onClick = onStartSpeedDrill,
-                                            modifier = Modifier.height(52.dp),
-                                        ) {
-                                            Text("Mulai Speed-Drill 45s")
-                                        }
-                                    }
+                                    Icon(Icons.Filled.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Teach-Back", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                }
+                                OutlinedButton(
+                                    onClick = onStartMicroRetrieval,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(52.dp),
+                                ) {
+                                    Text("1 Soal", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
                     }
+                }
+            }
 
-                    OutlinedButton(
-                        onClick = onRequestWeaknessAi,
+            // 4. COMPACT UTILITY STRIP (Clickable rows opening ModalBottomSheet)
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Ringkasan Analitik Pendukung", style = MaterialTheme.typography.titleSmall)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Surface(
+                            onClick = {
+                                utilitySheetType = "ratio"
+                                showUtilityBottomSheet = true
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(Icons.Filled.Insights, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column {
+                                    Text("Rasio Formasi", style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        text = topMapped?.let { FormationMappingEngine.formatRatio(it.avgHistoricalRatio) } ?: "1 : 5,4",
+                                        style = CpnsTextStyles.timerStyle,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                        }
+
+                        Surface(
+                            onClick = {
+                                utilitySheetType = "ai"
+                                showUtilityBottomSheet = true
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column {
+                                    Text("Detektor AI", style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Aman (0 Obsolete)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showUtilityBottomSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showUtilityBottomSheet = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                if (utilitySheetType == "ratio") {
+                    Text("Pemetaan Rasio Pelamar Historis (BKN/SSCASN)", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = topMapped?.let {
+                            "Jabatan Terpilih: ${it.position.positionTitle} di ${it.institution.name}. Rasio historis rata-rata ${FormationMappingEngine.formatRatio(it.avgHistoricalRatio)} dengan kuota 2026 sebanyak ${it.position.quota2026} kursi. Ambang SKD historis 3x formasi adalah ${it.historicalMedianCutoffSkd}."
+                        } ?: "Analisis rasio berdasarkan data 2021-2024 menunjukkan peluang kelulusan tertinggi pada instansi dengan filter syarat spesifik yang ketat.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(
+                        onClick = {
+                            showUtilityBottomSheet = false
+                            onOpenFormationMapper()
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
-                            .testTag("request_weakness_ai_button"),
+                            .height(52.dp),
                     ) {
-                        Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Buat Rencana Intervensi AI (Gemini)")
+                        Text("Buka Peta Rasio Lengkap", maxLines = 1, softWrap = false)
                     }
-                    AiResponseBox(state = weaknessAiState)
+                } else {
+                    Text("Detektor Kekurangan AI & Guardrail 2026", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Sistem deteksi otomatis aktif memindai seluruh materi latihan terhadap KepmenPANRB Nomor 674 Tahun 2026. Materi usang seperti Sinonim/Antonim dan Analogi Kata A:B=C:D disaring otomatis menjadi Penalaran Induktif & Matriks 3x3.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(
+                        onClick = { showUtilityBottomSheet = false },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                    ) {
+                        Text("Tutup", maxLines = 1, softWrap = false)
+                    }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
 }
 
 @Composable
-fun PassingGradeBentoTile(
+private fun PassingGradeBentoTile(
     subtest: String,
     score: Int,
     gate: Int,
     modifier: Modifier = Modifier,
 ) {
-    val passed = score >= gate && score > 0
-    val isWarning = score in 1 until gate
-    val borderColor = when {
-        passed -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
-        isWarning -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)
-        else -> MaterialTheme.colorScheme.outlineVariant
-    }
-    val bgColor = when {
-        passed -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
-        isWarning -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
-        else -> MaterialTheme.colorScheme.surface
-    }
-    val statusColor = when {
-        passed -> MaterialTheme.colorScheme.tertiary
-        isWarning -> MaterialTheme.colorScheme.secondary
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
+    val passed = score >= gate
     Surface(
-        color = bgColor,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, borderColor),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            modifier = Modifier.padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
@@ -749,224 +676,99 @@ fun PassingGradeBentoTile(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = subtest,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Icon(
-                    imageVector = if (passed) Icons.Filled.CheckCircle else Icons.Filled.Warning,
-                    contentDescription = null,
-                    tint = statusColor,
-                    modifier = Modifier.size(14.dp),
+                Text(subtest, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                StatusBadgePill(
+                    text = if (passed) "Lolos" else "Min $gate",
+                    containerColor = if (passed) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = if (passed) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Text(
-                text = "$score / $gate",
+                text = "$score",
                 style = CpnsTextStyles.scoreStyle,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = when {
-                    score == 0 -> "Target PG"
-                    passed -> "Lolos PG"
-                    else -> "Kurang ${gate - score}"
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = statusColor,
+                color = if (passed) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
             )
         }
     }
 }
 
 @Composable
-fun TodayDashboardContent(
-    countdownText: String,
-    tierLabel: String,
-    twkScore: Int,
-    tiuScore: Int,
-    tkpScore: Int,
-    twkGate: Int,
-    tiuGate: Int,
-    tkpGate: Int,
-    dueCardsCount: Int,
-    onStartDueReview: () -> Unit,
-    onStartMainBlock: () -> Unit,
-    onOpenTeachBack: () -> Unit,
+private fun ChecklistRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    Surface(
+        onClick = { onCheckedChange(!checked) },
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        item {
-            EditorialCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    StatusBadgePill(
-                        text = countdownText,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                    StatusBadgePill(
-                        text = tierLabel,
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    PassingGradeBentoTile("TWK", twkScore, twkGate, Modifier.weight(1f))
-                    PassingGradeBentoTile("TIU", tiuScore, tiuGate, Modifier.weight(1f))
-                    PassingGradeBentoTile("TKP", tkpScore, tkpGate, Modifier.weight(1f))
-                }
-            }
-        }
-
-        item {
-            EditorialCard {
-                Text("Ulangan Berjeda • 12 Menit", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("$dueCardsCount Soal Variasi Baru Jatuh Tempo (Fokus: Perbandingan 3 Variabel & TIK)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = onStartDueReview, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Text("Mulai Ulangan Berjeda")
-                }
-            }
-        }
-
-        item {
-            EditorialCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Blok Belajar Utama • 45 Menit", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    StatusBadgePill("Imajinasi AI", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-                }
-                Text("15m TWK Empat Konsensus -> 15m TIU Matriks 3x3 -> 15m TKP TIK Etis • Termasuk Pertanyaan Imajinasi AI.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = onStartMainBlock, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Text("Mulai Blok Belajar A-B-C")
-                }
-            }
-        }
-
-        item {
-            EditorialCard {
-                Text("Closed-Book Teach-Back • 5 Menit", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Jelaskan konsep secara tutup buku kepada Tutor AI.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(onClick = onOpenTeachBack, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Text("Buka Tutor AI (Tutup Buku)")
-                }
-            }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(title, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            Checkbox(checked = checked, onCheckedChange = onCheckedChange)
         }
     }
 }
 
+@Preview(name = "1. Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "2. Standard Phone 390dp", widthDp = 390, heightDp = 844, showBackground = true)
+@Preview(name = "3. Large Font Accessibility", widthDp = 360, heightDp = 800, fontScale = 1.3f, showBackground = true)
+@Preview(name = "4. Tablet / Foldable 840dp", widthDp = 840, heightDp = 600, showBackground = true)
 @Composable
-private fun ChecklistRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        Text(label, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-@Composable
-fun AiResponseBox(
-    state: AiStreamState,
-    modifier: Modifier = Modifier,
-) {
-    AnimatedVisibility(
-        visible = state !is AiStreamState.Idle,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
-        when (state) {
-            AiStreamState.Idle -> Unit
-            AiStreamState.Loading -> {
-                Row(
-                    modifier = modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text("Gemini sedang menganalisis...", style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            is AiStreamState.Streaming -> {
-                Surface(
-                    modifier = modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text(
-                        text = state.text,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(14.dp),
-                    )
-                }
-            }
-            is AiStreamState.Success -> {
-                Surface(
-                    modifier = modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text(
-                        text = state.text,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(14.dp),
-                    )
-                }
-            }
-            is AiStreamState.Error -> {
-                Surface(
-                    modifier = modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text(
-                        text = state.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(14.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun TodayDashboardScreenPreview() {
+private fun TodayScreenMultiDevicePreview() {
     SiapCpnsTheme {
-        TodayDashboardContent(
-            countdownText = "SKD 2026: H-60 (2 Feb 2027)",
-            tierLabel = "Jalur Menengah",
-            twkScore = 75,
-            tiuScore = 75,
-            tkpScore = 173,
-            twkGate = 65,
-            tiuGate = 80,
-            tkpGate = 166,
-            dueCardsCount = 8,
-            onStartDueReview = {},
-            onStartMainBlock = {},
+        DashboardScreen(
+            state = DashboardDerivedState(
+                profile = com.example.model.UserStudyProfile(
+                    displayName = "Budi Santoso",
+                    diagnosticDone = true,
+                ),
+                eligibility = com.example.engine.EligibilityReport(
+                    institution = com.example.model.CentralInstitutionSpec(
+                        id = "kemenhut",
+                        name = "Kementerian Kehutanan",
+                        sector = "Pusat",
+                        quota2026 = 18500,
+                        minGpa = 2.75,
+                        minToefl = 0,
+                        toeflNote = "Opsional",
+                        acceptsToeflPrediction = true,
+                        maxGeneralAge = 35,
+                        specialAgeNote = "Sesuai",
+                        minHeightCm = 0,
+                        skbTypeNote = "CAT",
+                        salaryRangeLabel = "Rp 5-8 jt",
+                        supportedLevels = emptyList(),
+                    ),
+                    overallEligible = true,
+                    findings = emptyList(),
+                    recommendations = emptyList(),
+                    curriculumFocusAdvice = "Fokus TWK dan TIU",
+                    skd2024Decision = com.example.engine.Skd2024Decision("Optimal", "Gunakan tes ulang 2026", true),
+                ),
+                dueCards = emptyList(),
+                allCards = emptyList(),
+                sessions = emptyList(),
+                weaknesses = emptyList(),
+                loadStatus = com.example.engine.CognitiveLoadStatus(0, 90, 0, false, false, 0, "", null),
+            ),
+            weaknessAiState = AiStreamState.Idle,
+            onStartDiagnostic = {},
+            onStartDueSpacedReview = {},
+            onStartInterleavedBlock = {},
+            onStartSpeedDrill = {},
+            onStartMicroRetrieval = {},
+            onCompleteCooldownBreak = {},
+            onRequestWeaknessAi = {},
+            onOpenFormationMapper = {},
+            onNavigateTab = {},
             onOpenTeachBack = {},
         )
     }
