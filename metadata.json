@@ -1,0 +1,6 @@
+{
+  "name": "Siap CPNS",
+  "description": "Aplikasi belajar CPNS 2026 berbasis AI dengan pemindai kelayakan formasi, kisi-kisi KepmenPANRB 674/2026, spaced repetition, simulasi CAT, dan sesi Teach-Back AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,410 @@
+﻿Riset Materi, Kisi-Kisi, dan Strategi Persiapan Seleksi CPNS 2026 sebagai Blueprint Aplikasi Belajar Berbasis AI
+Seleksi Calon Pegawai Negeri Sipil (CPNS) Tahun Anggaran 2026 resmi dibuka pemerintah dengan total kebutuhan 154.052 formasi yang terpusat pada 24 instansi pusat tanpa pembukaan formasi pemerintah daerah, dengan masa pendaftaran 27 November hingga 21 Desember 2026 serta jadwal Seleksi Kompetensi Dasar (SKD) pada 2 hingga 21 Februari 20271. Payung hukum terbarunya bertumpu pada Peraturan Menteri PANRB Nomor 18 Tahun 2026 (menggantikan PermenPANRB Nomor 6 Tahun 2024) dan Keputusan Menteri PANRB Nomor 674 Tahun 20265. Meskipun format dasar SKD tetap mempertahankan 110 soal dalam 100 menit dengan nilai ambang batas jalur umum TWK 65, TIU 80, dan TKP 166, pemerintah memberlakukan empat penyesuaian materi krusial untuk ujian 2026: penghapusan Analogi Kata menjadi Penalaran Induktif pada TIU Verbal, penghapusan Ketidaksamaan Gambar menjadi Penalaran Matriks pada TIU Figural, perluasan Perbandingan Kuantitatif menjadi dua atau tiga data pada TIU Numerik, serta penajaman Adaptasi TIK berprinsip etis pada TKP dan evaluasi informasi pada TWK Bahasa Indonesia5.
+Untuk merancang aplikasi belajar yang terhubung dengan AI, temuan riset ini menunjukkan bahwa persiapan CPNS 2026 tidak bisa bertumpu pada bank soal statis tahun-tahun sebelumnya. Per 4 Desember 2026, tersisa sekitar 60 hari menuju dimulainya SKD pada 2 Februari 2027 (atau sekitar enam minggu sejak penutupan pendaftaran 21 Desember 2026), sehingga aplikasi harus langsung memfilter kelayakan administratif pengguna—mulai dari ijazah, akreditasi, syarat khusus instansi, domisili, hingga opsi pemakaian skor SKD 2024—lalu memetakan kurikulum secara berbeda bagi Pemula (belum pernah ikut CPNS), Menengah (pernah belajar tetapi belum lolos), dan Lanjutan (pernah ikut seleksi dan mengejar skor peringkat untuk menghadapi Seleksi Kompetensi Bidang/SKB berbobot 60%)3. Materi usang seperti sinonim, antonim, dan analogi kata perlu segera dipangkas, digantikan oleh siklus latihan aktif berbasis spaced repetition, interleaving, pertanyaan penghubung konsep imajinatif, simulasi CAT, dan sesi menjelaskan materi kepada AI9.
+Standar pembuktian dalam laporan ini memisahkan regulasi primer pemerintah (keyakinan Tinggi) dari rangkuman portal berita dan platform persiapan (keyakinan Sedang–Tinggi), catatan lapangan peserta (Field Report/FR) dan diskusi forum Quora maupun YouTube (keyakinan Sedang), serta literatur psikologi kognitif teruji sejawat (keyakinan Tinggi untuk prinsip umum dan Sedang untuk kalibrasi jadwal CPNS)6. Dalam penelusuran sumber terbuka yang tersedia, tidak ditemukan data primer langsung dari TikTok, X, Reddit, Kaskus, WhatsApp, dan Discord (referensi Telegram, Instagram, dan Facebook berasal dari penuturan peserta di Quora), dan belum ada dokumen unggahan pribadi pengguna yang disertakan untuk dianalisis15.
+1. Lanskap Kebijakan, Jadwal Kritis, dan Sebaran Formasi CPNS 2026
+Berdasarkan Surat Kepala BKN Nomor 7758/B-KS.04.01/SD/K/2026 tanggal 24 November 2026 dan Siaran Pers KemenPANRB Nomor 409/HUMAS-MENPANRB/2026 (rilis resmi November 2026; keyakinan Tinggi), seleksi tahun ini berjalan padat hingga pengusulan NIP pada Mei 2027 dan digelar di 143 titik lokasi CAT dalam negeri (36 lokasi milik BKN dan 107 lokasi mandiri)2. Pengumuman awal KemenPANRB pada 25 November 2026 menyebut rentang umum SKD–SKB pada Januari–Maret 2027, yang kemudian diperinci oleh jadwal operasional SSCASN BKN hingga April 20272.
+
+
+Tahapan Seleksi CPNS 2026
+	Rentang Tanggal Resmi
+	Implikasi Desain Fitur & Rekomendasi Belajar
+	Sumber, Tahun, & Keyakinan
+	Pengumuman dan Pendaftaran Seleksi
+	25 Nov – 21 Des 2026
+	Pengguna diwajibkan menyelesaikan verifikasi syarat formasi dan mengunggah berkas maksimal 14 Des 2026 (H-7) untuk menghindari kepadatan server dan gagal administrasi
+	Siaran Pers KemenPANRB & Surat BKN 7758/2026 via media (2026) — Tinggi2
+	Seleksi Administrasi hingga Pasca-Sanggah
+	27 Nov 2026 – 16 Jan 2027
+	Hasil awal keluar 5–8 Jan 2027, masa sanggah 9–11 Jan, dan pengumuman pascasanggah 14–16 Jan; aplikasi mengaktifkan fase penguatan konsep dasar selama menunggu verifikasi
+	Surat BKN 7758/2026 via media & portal CASN (2026) — Tinggi3
+	Pemetaan hingga Pengumuman Jadwal SKD
+	17 Jan – 1 Feb 2027
+	Setelah jadwal rinci terbit (27 Jan–1 Feb), aplikasi mengarahkan pengguna menjadwalkan simulasi tryout tepat pada jam sesi ujian aslinya serta menyiapkan survei lokasi H-1
+	Surat BKN 7758/2026 & praktik alumni forum (2026) — Tinggi15
+	Pelaksanaan SKD (CAT BKN)
+	2 – 21 Feb 2027
+	Jarak hanya sekitar 60 hari dari awal Des 2026 (~6 minggu dari tutup pendaftaran); membutuhkan mode belajar sprint berbasis retrieval dan pengulangan berjeda terkompresi
+	Surat BKN 7758/2026 (2026) — Tinggi3
+	Pengumuman Hasil SKD hingga Jadwal SKB
+	1 – 29 Mar 2027
+	Pemilihan lokasi SKB CAT oleh peserta hanya dibuka 3 hari (18–20 Mar); peserta peringkat 3x formasi langsung beralih penuh ke kurikulum jabatan SKB
+	Surat BKN 7758/2026 & KepmenPANRB 674/2026 (2026) — Tinggi7
+	Pelaksanaan SKB (CAT dan Non-CAT)
+	30 Mar – 12 Apr 2027
+	SKB CAT pada 30 Mar–6 Apr, SKB Non-CAT pada 3–12 Apr; tahap penentu utama kelulusan karena berbobot 60% dari nilai integrasi akhir
+	Surat BKN 7758/2026 & PermenPANRB 18/2026 (2026) — Tinggi3
+	Integrasi Nilai hingga Usul NIP
+	13 Apr – 22 Mei 2027
+	Kelulusan akhir pascasanggah 29 Apr–2 Mei, pengisian DRH 3–17 Mei; keputusan mengundurkan diri setelah tahap akhir berisiko sanksi 2 tahun
+	Surat BKN 7758/2026 & PermenPANRB 18/2026 (2026) — Tinggi8
+	Di samping jadwal, PermenPANRB Nomor 18 Tahun 2026 (ditetapkan 16 November dan diundangkan 20 November 2026) bersama KepmenPANRB Nomor 674 Tahun 2026 menetapkan aturan baru yang mengubah cara peserta mendaftar, memilih skor, dan merencanakan tahap akhir6. Aturan penyederhanaan dokumen administrasi yang diumumkan Kepala BKN pada 25 November 2026 menjadi perubahan teknis paling langsung bagi pelamar pemula, sementara aturan tie-breaker, ikatan kerja 5 tahun, dan bonus nilai SKB berdampak strategis bagi pelamar lanjutan8.
+
+
+Aturan Baru Seleksi 2026
+	Ketentuan Resmi dalam Regulasi & Pengumuman BKN 2026
+	Dampak Strategis bagi Pengguna Aplikasi (Pemula / Menengah / Lanjutan)
+	Sumber, Tahun, & Keyakinan
+	Penyederhanaan Berkas Daftar
+	Pasfoto tidak wajib diunggah (pakai swafoto akun); ijazah tidak wajib diunggah (pakai transkrip nilai asli); surat lamaran dan pernyataan digabung 1 berkas; bebas memakai meterai tempel atau e-meterai serta tanda tangan basah atau digital
+	[Pemula] Mengurangi risiko gagal akibat kendala e-meterai, tetapi transkrip harus memuat prodi & IPK jelas dan ijazah asli tetap wajib ada saat pemberkasan akhir
+	Siaran Pers BKN & KemenPANRB (Nov 2026) — Tinggi22
+	Bobot Akhir & Pemecah Seri SKD
+	Integrasi akhir: SKD 40% + SKB 60% (Pasal 40 ayat 3); peserta ke SKB maks 3x formasi (Pasal 28 ayat 5); jika nilai SKD sama pada batas peringkat, diurutkan dari TKP, lalu TIU, lalu TWK (Pasal 28 ayat 6)
+	[Menengah & Lanjutan] TKP tidak boleh diabaikan karena menjadi penentu pertama jika skor seri; lulusan SMA dengan integrasi akhir sama diukur dari rata-rata ijazah lalu usia lebih tua
+	PermenPANRB 18/2026 via media & analisis regulasi (2026) — Tinggi8
+	Pemakaian Nilai SKD 2024
+	Boleh dipakai jika NIK dan jenjang pendidikan sama, lulus administrasi 2026, serta memenuhi ambang batas 2026; pemilih skor 2024 tidak boleh ikut SKD 2026, sedangkan peserta yang ikut ujian 2026 memakai skor terbaru
+	[Lanjutan] Aplikasi wajib memberi kalkulator keputusan: jika skor 2024 di bawah 390–400 pada formasi ketat, ikut tes ulang lebih menguntungkan; jika sudah tinggi, fokuskan waktu ke SKB
+	PDF KepmenPANRB 674/2026 (2026) — Tinggi5
+	Format SKB & Bonus TPK 10%
+	SKB CAT terdiri dari 80 soal (dominan hitungan) atau 100 soal (non-hitungan) dalam 90 menit; instansi pusat dapat menambah maks 3 tes non-CAT berbobot kumulatif maks 50% (wawancara maks 10%); peserta seleksi KDKMP & KNMP dengan nilai TPK minimal 120 mendapat tambahan 10% dari nilai maks SKB
+	[Semua Kelompok] Pelamar jalur prioritas KDKMP/KNMP memperoleh tambahan 40–50 poin SKB (tanpa melampaui skor maks 400/500); pelamar umum wajib menyiapkan SKB tambahan seperti fisik/psikotes lebih dini
+	PermenPANRB 18/2026 & PDF KepmenPANRB 674/2026 (2026) — Tinggi7
+	Ikatan Kerja 5 Tahun & Sanksi
+	Dilarang mengajukan pindah alasan pribadi minimal 5 tahun sejak diangkat PNS (Pasal 55); mundur setelah lulus/NIP dikenai sanksi larangan daftar ASN 2 tahun anggaran (Pasal 54); kecurangan digugurkan dan dilarang 3 tahun (Pasal 46)
+	[Semua Kelompok] Memengaruhi rekomendasi domisili: pelamar yang tidak siap tinggal di daerah penempatan unit vertikal selama 5 tahun harus diperingatkan sebelum mendaftar
+	PermenPANRB 18/2026 via analisis regulasi (2026) — Tinggi4
+	Status PPPK & PPPK Paruh Waktu
+	PPPK boleh melamar tanpa syarat nasional masa kerja 1 tahun atau izin PPK di PermenPANRB 18/2026 (wajib mundur sebelum penetapan NIP, Pasal 52); PPPK Paruh Waktu wajib mendapat izin PPK/PyB (PermenPANRB 9/2026)
+	[Menengah & Lanjutan] Aplikasi harus menyaring status ASN aktif agar pelamar PPPK Paruh Waktu mengurus surat persetujuan PPK/PyB sebelum mendaftar
+	PermenPANRB 18/2026 & 9/2026 via analisis kepegawaian (2026) — Tinggi22
+	Dari sisi formasi, peta lowongan CPNS 2026 bergeser tajam dibandingkan CPNS 2024 yang kala itu membuka ratusan ribu kursi termasuk instansi daerah serta porsi besar di Kemenag dan Kemenpu4. Berdasarkan rekap resmi KemenPANRB (2026) dan tabulasi portal Analitica per 1 Desember 2026 terhadap 132.498 formasi yang sudah dirinci di 22 instansi (309 jabatan), seluruh peluang CPNS 2026 berada di instansi pusat (15 kementerian dan 9 lembaga)1. Bidang terbesar adalah Kehutanan (70.000 formasi atau 45,4%), disusul Dosen dan kependidikan tinggi (26.614 atau 17,3%), Hukum, HAM, peradilan, dan pemasyarakatan (19.016 atau 12,3%), Tenaga kesehatan (13.362 atau 8,7%), Statistik dan data pembangunan di BPS (7.285 atau 4,7%), Swasembada pangan dan ekonomi biru (4.496 atau 2,9%), serta Guru dan tenaga kependidikan (3.621 atau 2,4%), sementara sisanya tersebar pada penerimaan/pengawasan keuangan (2.867), audit internal BPKP (2.007), pelayanan gizi BGN (1.618), pembangunan generasi unggul (1.395), pengawas koperasi (986), serta keamanan, siber, dan diplomasi (785)1. Dari sisi jenjang, peluang sangat terbuka bagi lulusan S-1 (49.439 formasi), D-IV (38.945), SMA/SMK sederajat (33.009 di 10 instansi dan 22 jabatan), D-III (30.529), S-2/Profesi (18.103), hingga S-3/Subspesialis (769)3. (Catatan: artikel perkiraan awal November 2026 yang sempat menyebut angka 158 ribu formasi dan pembukaan 23 November adalah estimasi pra-rilis yang telah digugurkan oleh siaran pers resmi 25 November 20262).
+2. Evolusi Kisi-Kisi SKD (2018–2026): Komposisi, Bobot, dan Tingkat Kesulitan
+Perbandingan historis sejak 2018 menunjukkan bahwa desain SKD secara konsisten bergeser dari tes hafalan berjumlah 100 soal yang didominasi TWK menuju tes penalaran kontekstual dan sikap kerja berjumlah 110 soal yang didominasi TKP33. Pemahaman terhadap evolusi ini mencegah Pemula menggunakan standar belajar usang dan membantu Menengah serta Lanjutan memahami mengapa skor tinggi di masa lalu belum tentu cukup di tahun 2026.
+
+
+Tahun & Regulasi Acuan
+	Jumlah Soal (TWK / TIU / TKP)
+	Durasi & Skor Maksimal
+	Ambang Batas Umum (TWK / TIU / TKP)
+	Jalur Khusus & Catatan Kebijakan
+	Sumber, Tahun, & Keyakinan
+	2018 (PermenPANRB 37/2018)
+	35 / 30 / 35 (100 soal)
+	Skor maks 500 (175 / 150 / 175)
+	TWK 75, TIU 80, TKP 143 (catatan: satu sumber BKPSDM daerah menyebut TIU 2018 adalah 85, namun rilis Setkab RI menyebut 80)
+	Cum Laude & Diaspora: total 298, TIU >= 85; Dokter Spesialis & Instruktur Penerbang: total 298. Komposisi soal dan bobot 100 butir disimpulkan dari regulasi 2018 dan catatan perubahan 2019
+	Setkab RI, BKPSDM, JDIH BPK, & dokumen UNESA (2018–2019) — Tinggi (selisih satu angka TIU pada sumber daerah)33
+	2019 (PermenPANRB 24/2019)
+	30 / 35 / 35 (100 soal)
+	Skor maks 500 (150 / 175 / 175)
+	TIU 80; TKP diturunkan dari 143 (angka nominal pasti TKP dan TWK umum Permen 24/2019 tidak terverifikasi utuh dalam rujukan tersedia)
+	TWK berkurang 5 soal dan TIU bertambah 5 soal agar lebih berbobot penalaran. Cum Laude & Diaspora: total 271, TIU >= 85; Disabilitas: total 260, TIU >= 70
+	PDF PermenPANRB 24/2019, KemenPANRB, Tirto, BKPSDM (2019) — Sedang–Tinggi33
+	2021 (KepmenPANRB 1023/2021 & PermenPANRB 27/2021)
+	30 / 35 / 45 (110 soal)
+	100 menit (130 menit disabilitas); maks 550 (150 / 175 / 225)
+	TWK 65, TIU 80, TKP 166
+	TKP ditambah 10 soal (bobot 1–5, kosong 0). Cum Laude/Diaspora: 311 (TIU >= 85); Disabilitas/Papua: 286 (TIU >= 60); pengecualian jabatan Lampiran I (311/TIU 80) & II (286/TIU 70). Kisi-kisi memuat Bahasa Indonesia dan anti-radikalisme
+	KepmenPANRB 1023/2021 BKN, KemenPANRB, & arsip FR (2021) — Tinggi14
+	2023 (KepmenPANRB 651/2023)
+	(Tidak terinci dalam sumber tersedia)
+	—
+	(Tidak terinci dalam sumber tersedia)
+	Mengatur nilai ambang batas SKD TA 2023 pada masa transisi sebelum UU ASN Nomor 20 Tahun 2023
+	Portal Regulasi BKN (2023) — Rendah (hanya judul regulasi tersedia)43
+	2024 (KepmenPANRB 321/2024 & PermenPANRB 6/2024)
+	30 / 35 / 45 (110 soal)
+	100 menit; maks 550
+	TWK 65, TIU 80, TKP 166 (Umum & Putra/Putri Kalimantan)
+	Cum Laude/Diaspora: 311 (TIU >= 85); Disabilitas, Papua, & Daerah Tertinggal: 286 (TIU >= 60). Narasi soal lapangan lebih ringkas, namun opsi pengecoh mirip dan muncul figural 9 kotak
+	KepmenPANRB 321/2024 via Tirto, Misipns, & Analitica FR (2024) — Tinggi44
+	2026 (KepmenPANRB 674/2026 & PermenPANRB 18/2026)
+	30 / 35 / 45 (110 soal)
+	100 menit (130 menit disabilitas sensorik netra); maks 550
+	TWK 65, TIU 80, TKP 166
+	Cum Laude/Diaspora: 311 (TIU >= 85); Disabilitas & Putra/Putri Papua: 286 (TIU >= 60); Olahragawan Berprestasi: nilai terendah pelamar kategori tersebut (jalur Kalimantan & Daerah Tertinggal tidak muncul di daftar 2026 yang tersedia)
+	PDF KepmenPANRB 674/2026 & media nasional/portal persiapan (Nov 2026) — Tinggi (angka nominal Lampiran II terkonfirmasi dari ringkasan berita karena tabel lampiran di PDF terpotong)5
+	Perubahan Pola, Bobot, dan Tingkat Kesulitan Antar Tahun
+Meskipun BKN tidak memublikasikan indeks kesulitan soal secara psikometrik (misalnya parameter tingkat kesukaran butir), perbandingan regulasi dan laporan lapangan peserta menunjukkan pergeseran tingkat kesulitan yang nyata dalam tiga dimensi (keyakinan Sedang–Tinggi). Pertama, dari sisi tekanan waktu, peserta pada 2018–2019 mengerjakan 100 soal, sedangkan sejak 2021 hingga 2026 peserta harus menyelesaikan 110 soal dalam durasi tetap 100 menit—memangkas jatah waktu rata-rata dari sekitar 1 menit menjadi hanya 0,91 menit (54,5 detik) per soal34. Kedua, dari sisi struktur bobot ambang batas, meski TWK (30 soal) dan TIU (35 soal) menggunakan skor biner 5/0 serta cukup sekitar 43,3% nilai maksimal di TWK (minimal 13 dari 30 benar) dan 45,7% di TIU (minimal 16 dari 35 benar), subtes TKP (45 soal) dengan skala 1–5 menuntut 73,8% dari nilai maksimal (166 dari 225, atau rata-rata 3,69 poin per soal)46. Angka ini menjelaskan mengapa TKP yang sejak 2018 sempat memicu banyak kegagalan—lalu diturunkan pada 2019 dan dinaikkan lagi jumlah soalnya pada 2021—tetap menjadi penyaring tersembunyi ketika peserta tidak konsisten meraih skor 4 atau 533.
+Ketiga, dari sisi kedalaman kognitif butir soal, catatan lapangan CPNS 2021 masih menemukan soal analogi kata sederhana (seperti matahari : terang = api : ...) serta ketidaksamaan gambar di samping perbandingan tabel dan analitis14. Pada CPNS 2024, laporan lapangan platform Analitica mencatat bahwa narasi TWK dan hitungan pecahan justru tampak tidak sepanjang soal tryout komersial, namun tingkat jebakan meningkat karena pilihan jawaban TWK saling mirip dan muncul soal figural 9 kotak yang dinilai cukup sulit45. Pada CPNS 2026, KepmenPANRB 674/2026 menggeser tantangan ke tingkat yang lebih seragam tinggi: "poin cepat" seperti Analogi Kata dan Ketidaksamaan Gambar resmi dihapus dan digantikan oleh Penalaran Induktif serta Penalaran Matriks, sementara Perbandingan Kuantitatif diperluas menjadi 2 hingga 3 data dan Bahasa Indonesia menuntut evaluasi serta refleksi informasi7.
+Ambang Batas vs Target Skor Peringkat 3 Kali Formasi
+Setiap kelompok pengguna aplikasi memerlukan batas target yang berbeda karena lolos passing grade belum menjamin masuk ke SKB (yang dibatasi peringkat 3 kali kebutuhan jabatan)26. Menurut analisis internal platform persiapan Misipns terhadap laporan hasil seleksi CPNS 2024 dari 18 instansi yang mencakup 5.313 formasi (sumber agregator/non-primer tahun 2024–2026; keyakinan Sedang), median skor terendah peserta yang lolos ke SKB adalah 391, dan hanya 8% formasi yang meloloskan peserta di bawah skor 35044. Karena itu, aplikasi menetapkan standar pencapaian berjenjang: Pemula ditargetkan mengamankan kelulusan tiga ambang batas sekaligus (TWK >= 65, TIU >= 80, TKP >= 166) terlebih dulu; Menengah diarahkan menstabilkan skor kompetitif pada rentang 390–400+ dengan kecepatan penuh 100 menit; sedangkan Lanjutan difokuskan menembus kelompok atas (410+) sekaligus mulai mengalihkan sebagian waktu ke persiapan SKB berbobot 60%8.
+3. Audit Relevansi Materi 2026: Materi Krusial Baru vs Materi Usang
+Salah satu nilai tambah utama aplikasi adalah membersihkan bank soal dari materi kadaluwarsa yang masih banyak beredar di blog dan PDF gratis tahun 2024. Tabel di bawah memetakan status relevansi materi per subtes beserta alasan kebijakan dan kegunaannya bagi ketiga kelompok pengguna.
+
+
+Subtes & Topik Materi
+	Status 2026
+	Alasan Perubahan / Bukti Kebijakan & Lapangan
+	Relevansi: Pemula / Menengah / Lanjutan
+	Sumber, Tahun, & Keyakinan
+	TIU Verbal: Sinonim & Antonim
+	USANG / TIDAK DIUJI
+	Tidak ada dalam kisi-kisi KepmenPANRB 674/2026 maupun PermenPANRB 27/2021; masih marak di bank soal daur ulang 2024 yang membuang waktu belajar
+	Hapus untuk semua kelompok (beri peringatan jika pengguna mengunggah soal tipe ini)
+	KepmenPANRB 674/2026 & arsip FR 2021 vs bank soal 2024 — Tinggi7
+	TIU Verbal: Analogi Kata (A : B = C : D)
+	USANG / DIHAPUS
+	Secara resmi dihapus dalam kisi-kisi KepmenPANRB 674/2026 dan diganti oleh Penalaran Induktif
+	Hapus dari TIU Verbal (pertahankan hanya Analogi Gambar di subtes TIU Figural)
+	KepmenPANRB 674/2026 & analisis 2026 — Tinggi7
+	TIU Verbal: Penalaran Induktif
+	BARU & SANGAT RELEVAN
+	Masuk eksplisit menggantikan Analogi Kata; menguji kemampuan mengenali tren, pola hubungan, dan generalisasi prinsip umum dari fakta terpisah
+	Pemula: Latih pola prinsip dasar; Menengah: Prioritas transisi dari kisi 2024; Lanjutan: Soal multi-fakta berjebakan asumsi luar
+	KepmenPANRB 674/2026 (2026) — Tinggi5
+	TIU Numerik: Perbandingan 2–3 Data Kuantitatif
+	DIPERLUAS & SANGAT RELEVAN
+	Kisi-kisi 2026 secara resmi memperluas Perbandingan Kuantitatif dari dua nilai menjadi dua atau tiga data kuantitatif (oleh analis 2026 dicontohkan seperti relasi variabel P, Q, dan R)
+	Pemula: Kuasai relasi 2 variabel; Menengah & Lanjutan: Wajib kuasai komparasi 3 data/tabel tanpa menghitung tuntas
+	KepmenPANRB 674/2026 & analisis 2026 — Tinggi7
+	TIU Figural: Ketidaksamaan Gambar
+	USANG / DIHAPUS
+	Resmi dikeluarkan dari kisi-kisi Figural dalam KepmenPANRB 674/2026 dan diganti oleh Penalaran Matriks
+	Hapus untuk semua kelompok agar jam latihan visual terfokus ke Serial, Analogi Gambar, dan Matriks
+	KepmenPANRB 674/2026 (2026) — Tinggi5
+	TIU Figural: Penalaran Matriks
+	BARU & SANGAT RELEVAN
+	Meresmikan soal grid visual (seperti pola 9 kotak / 3x3 yang dilaporkan sulit di FR 2024) untuk membaca perubahan pola dari berbagai sudut pandang
+	Pemula: Pengenalan pola baris-kolom; Menengah & Lanjutan: Wajib latihan intensif pola diagonal dan gabungan transformasi
+	KepmenPANRB 674/2026 & FR Analitica 2024 — Tinggi7
+	TWK: Empat Konsensus Kebangsaan & Bahasa Indonesia Evaluatif
+	DIPERBARUI & SANGAT RELEVAN
+	Pilar Negara berganti nama menjadi Empat Konsensus Kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika); Bahasa Indonesia diperluas untuk memahami, menggunakan, mengevaluasi, dan merefleksi informasi
+	Pemula: Pahami fungsi dasar konsensus & kaidah EYD/SPOK; Menengah & Lanjutan: Fokus studi kasus implementasi ASN & evaluasi keakuratan klaim
+	KepmenPANRB 674/2026 & FR 2024 — Tinggi5
+	TWK: Hafalan Nomor Pasal Mentah & Tanggal Tanpa Konteks
+	KURANG RELEVAN / USANG
+	FR 2021 maupun 2024 mencatat soal pasal mentah jarang muncul, sementara kisi-kisi 2026 menekankan kemampuan analisis implementatif dalam tugas bernegara
+	Semua kelompok: Kurangi hafalan mekanis; alihkan ke pemahaman kewenangan lembaga dan pengamalan sila/konstitusi
+	FR 2021–2024 & KepmenPANRB 674/2026 — Sedang–Tinggi9
+	TKP: Adaptasi Perkembangan TIK & Profesionalisme
+	DIPERTAJAM & KRUSIAL
+	Aspek TIK diperjelas menjadi Adaptasi terhadap perkembangan TIK secara bijak dengan mematuhi prinsip etis bersama penekanan akuntabilitas dan integritas Profesionalisme
+	Pemula: Kenali ciri sikap ASN ber-etika; Menengah & Lanjutan: Kejar konsistensi skor 5 untuk memecah seri peringkat
+	KepmenPANRB 674/2026 & FR 2024 — Tinggi5
+	4. Pola Soal, Konteks Pengujian, dan Rekomendasi Berbasis Profil Pelamar
+Pola Soal dan Konteks yang Sering Muncul per Subtes
+Sintesis dari kisi-kisi resmi KepmenPANRB 674/2026, bedah soal platform persiapan tahun 2026, serta arsip FR lapangan tahun 2021 dan 2024 memperlihatkan bahwa soal asli CAT BKN cenderung tidak bertele-tele dalam panjang paragraf, tetapi memiliki opsi pengecoh yang sangat berdekatan (sumber dokumen resmi, blog persiapan, dan FR 2021–2026; keyakinan Sedang–Tinggi)7.
+Pada subtes TWK (30 soal), pengujian berpusat pada lima tema: Nasionalisme, Integritas, Bela Negara, Empat Konsensus Kebangsaan, dan Bahasa Indonesia49. Konteks soal yang paling sering dibahas meliputi penerapan sila Pancasila dalam kehidupan sehari-hari dan pelayanan masyarakat, peran organisasi pergerakan serta tonggak sejarah (seperti Budi Utomo, BPUPKI, dan KNIP) yang dikaitkan dengan relevansi masa kini, serta kasus kebijakan hukum atau ekonomi rakyat14. Analisis contoh soal 2026 dari portal persiapan Gaspolsukses mengilustrasikan anatomi pengecoh pada konteks Pasal 33 ayat (1) UUD 1945 tentang koperasi desa: pengecoh dibuat dalam bentuk tindakan cepat namun melanggar wewenang undang-undang (misalnya mengubah aturan hak suara koperasi secara fleksibel) atau sikap pasif (menyerahkan sepenuhnya kepada pemungutan suara tanpa edukasi konstitusional), sedangkan jawaban benar memadukan kepatuhan asas kekeluargaan dan demokrasi ekonomi dengan skema kemitraan yang sah9. Untuk bagian Bahasa Indonesia, FR lapangan mencatat munculnya soal penentuan gagasan utama/inti kalimat, struktur SPOK, kata serapan, kata bercetak miring, penulisan gelar, serta identifikasi kesimpulan paragraf deduktif-induktif yang kini pada 2026 diarahkan pula pada evaluasi keakuratan klaim9.
+Pada subtes TIU (35 soal), karakter soal terbelah antara kecepatan mekanis dan ketahanan logika. Pada rumpun Verbal, soal Silogisme umumnya memakai dua premis dengan opsi jawaban yang nyaris serupa sehingga peserta harus menarik kesimpulan logis murni tanpa menambah asumsi luar; soal Analitis menguji pemetaan tempat duduk (melingkar, berhadapan, atau berderet) dan penjadwalan bersyarat yang terbukti paling menyita waktu; sedangkan Penalaran Induktif menguji perumusan kesimpulan atau tren umum dari beberapa data terpisah7. Pada rumpun Numerik, FR lapangan menunjukkan soal Berhitung dan Soal Cerita menekankan penguasaan operasi dasar pecahan, desimal, dan persentase (tanpa pangkat rumit), soal Deret Angka mencakup pola hingga angka ratusan ribu (tanpa deret huruf pada laporan FR tersebut), soal perbandingan senilai dan berbalik nilai (seperti hubungan jumlah pekerja dengan hari, atau pemakaian bahan bakar dengan jarak tempuh), serta Perbandingan Kuantitatif berbasis tabel atau dua hingga tiga data kuantitatif7. Sementara pada rumpun Figural, fokus berpindah ke kombinasi Serial, Analogi Gambar, dan Penalaran Matriks (termasuk pola grid 9 kotak yang di lapangan 2024 dinilai lebih menantang dibanding serial biasa)7.
+Pada subtes TKP (45 soal), enam aspek—Pelayanan Publik, Jejaring Kerja, Sosial Budaya, Adaptasi TIK, Profesionalisme, dan Anti Radikalisme—sering hadir dengan narasi sedang hingga agak panjang namun opsi jawaban yang singkat dan padat7. Konteks lapangan yang dominan mencakup penempatan prioritas antara kesibukan pribadi dan tanggung jawab dinas, respons proaktif terhadap inovasi sistem digital di kantor (termasuk ketika rekan atau diri sendiri kurang akrab dengan teknologi), isu etika keamanan data dan perangkat digital, serta ketegasan namun kebijaksanaan dalam menyikapi indikasi radikalisme, pemaksaan kehendak, maupun tindakan spionase7. Untuk mengantisipasi tahap SKB CAT sejak dini bagi pengguna Lanjutan, contoh simulasi yang dirangkum portal Drillo menunjukkan materi umum jabatan sering menyentuh nilai dasar ASN BerAKHLAK (Berorientasi pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, Kolaboratif), di samping perhitungan teknis seperti persentase realisasi anggaran dan statistik dasar (median) pada rumpun jabatan hitungan atau statistisi28.
+Pemetaan Kebutuhan Aplikasi berdasarkan Profil Pengguna
+Aplikasi AI harus menerjemahkan lima atribut profil pengguna—lulusan, formasi, minat, pemenuhan syarat khusus, dan domisili—menjadi mesin rekomendasi materi dan filter kelayakan yang bekerja sebelum masa pendaftaran ditutup pada 21 Desember 20263.
+Profil Lulusan (Jenjang, Program Studi, IPK, dan Akreditasi): Mesin rekomendasi aplikasi harus memetakan ijazah dan transkrip pengguna langsung ke 309 jabatan yang tersedia di SSCASN, alih-alih membiarkan pengguna memilih nama instansi terlebih dulu3. Bagi lulusan SMA/SMK, sistem menyorot 33.009 formasi di 10 instansi seperti Polhut/Manggala Agni Kemenhut, Kemenham, atau BSSN (yang secara khusus mensyaratkan nilai rapor Matematika dan Bahasa Inggris semester I–VI minimal 80,00)3. Aplikasi juga wajib mengecek syarat akreditasi pada tanggal kelulusan di ijazah (bukan akreditasi terbaru) dan ambang IPK per instansi—misalnya minimal 3,00 untuk Kejaksaan RI, BPK, Kemenhut D-III/S-1, dan Calon Hakim MA; minimal 2,75 untuk Polri, BPKP, Kemenkum, dan jabatan non-hakim MA; atau minimal 3,25 untuk S-2 Kemenhut7. Di sisi kurikulum SKD, berdasarkan refleksi peserta lolos dari jurusan MIPA di forum Quora, aplikasi menyesuaikan porsi latihan berdasarkan latar belakang jurusan: lulusan sains/eksakta diarahkan memperbanyak latihan TWK dan TKP untuk mengungguli pesaing satu rumpun yang sama-sama kuat di TIU, sedangkan lulusan sosial-humaniora mendapat porsi tambahan latihan TIU Numerik dan Matriks15.
+Formasi dan Minat (Jalur Kebutuhan dan Peta Tes SKB): Pemilihan jabatan menentukan jenis tes lanjutan yang bobotnya 60% pada skor akhir8. Pengguna yang memilih atau berminat pada Kemenhut (70.000 kursi), Kemenimipas (10.629 kursi), atau Polri (750 kursi) perlu mendapat peringatan dini mengenai potensi SKB kesamaptaan/kesehatan di luar CAT; pelamar Guru atau Dosen (Kemendikdasmen, Kemenag, Kemendiktisaintek) wajib diperiksa kepemilikan sertifikat pendidik linier sesuai aturan kualifikasi guru serta disiapkan modul Literasi Bahasa Inggris/SKB tambahan berbobot 15%; sedangkan peminat BPS (7.285 kursi) atau BGN (1.618 kursi) dapat berfokus penuh pada ujian CAT3. Apabila pengguna memenuhi kriteria jalur khusus Cum Laude, Diaspora, Penyandang Disabilitas, atau Putra/Putri Papua, aplikasi otomatis menyesuaikan target ambang batas dan daftar dokumen wajibnya (seperti surat keterangan dokter pemerintah/Puskesmas untuk disabilitas atau rekomendasi masa kerja profesional minimal 2 tahun bagi diaspora)7.
+Pemenuhan Syarat Khusus Instansi (TOEFL, Usia Spesifik, dan Tinggi Badan): Banyak pelamar gugur di seleksi administrasi karena mengira syarat umum (usia 18–35 tahun, atau 40 tahun khusus Dokter/Dokter Gigi Spesialis, Dokter Pendidik Klinis, dan Dosen/Peneliti/Perekayasa berkualifikasi doktor) berlaku seragam di semua instansi30. Berikut adalah peta syarat khusus instansi pusat CPNS 2026 berdasarkan rangkuman portal persiapan dari pengumuman resmi instansi per akhir November–awal Desember 2026 (keyakinan Tinggi untuk instansi dengan nomor pengumuman 2026 tercantum, dan Sedang bagi instansi yang rincian teknisnya masih mengacu instansi asal atau SK penetapan awal):
+
+
+Instansi CPNS 2026
+	Syarat Bahasa Inggris (Acuan Pengumuman 2026)
+	Syarat Usia & Fisik Spesifik
+	Relevansi & Aksi Aplikasi
+	Kemenlu (285 kursi)
+	Diplomat Umum: TOEFL 550 (PBT/ITP/Prediction/EPT) / iBT 80 / IELTS 6.5 / TOEIC 690; Prodi Bahasa tertentu 525; Papua 500; JF/Pelaksana lain 475
+	Mengacu ketentuan umum (18–35 tahun; cek syarat rinci per jabatan)
+	Pengumuman 00006/KP/11/2026/03; TOEFL Prediction diterima3
+	Kejaksaan RI (1.660 kursi)
+	S-1/D-IV/S-2/Profesi: 450 PBT/Prediction (iBT 45 / IELTS 5.0 / TOEIC 440); D-III: 400 PBT/Prediction
+	Jaksa Ahli Pertama maks 24 th; Dokter Spesialis 40 th; lain 35 th. Tinggi 160/155 cm; BMI 18,5–25 (Jaksa) atau 18,5–28 (jabatan lain)
+	PENG-1/C/Cp.2/11/2026; peringatkan batas umur 24 th & BMI sebelum daftar3
+	Mahkamah Agung (4.430 kursi)
+	Calon Hakim: TOEFL PBT/ITP 475 / iBT 50 / IELTS 5.0; D-III & S-1 lain 450 (diunggah setelah lulus SKD); SLTA dikecualikan
+	Pengadministrasi/Pengamanan Persidangan maks 25 th; tinggi Pengamanan Persidangan 165/158 cm; jabatan lain 35 th
+	34/SEK/PENG.KP1.1.2/XI/2026; TOEFL resmi (bukan Prediction) disiapkan pasca-SKD3
+	KKP (2.132) & Kemenag UIII (5.840)
+	KKP (hanya 2 jabatan): Penerjemah ITP 550 / IELTS 6.0; Analis Kerja Sama ITP 500 / IELTS 5.5. Kemenag UIII: ITP 600 / IELTS 7.0 (non-UIII bebas)
+	Umum 18–35 th (pengecualian 40 th untuk jabatan S-3 dosen/peneliti tertentu)
+	B.1389/SJ/KP.310/XI/2026 & 1/SJ/KP.00.1/Peng/11/2026; TOEFL Prediction ditolak3
+	BKKBN / Kemendukbangga (1.049) & BIN (300)
+	BKKBN: Seluruh formasi (kecuali Papua) 450 TOEFL ITP/Prediction atau IELTS 5.0 (maks 2 th). BIN: Formasi unit tertentu wajib TOEFL >= 500
+	Umum 18–35 th
+	7608/KP.02.02/B4/2026 & Peng-01/XI/2026; cek masa berlaku sertifikat maks 2 th3
+	Kemenhut (70.000), Kemenkes (12.612), Kemenimipas (10.629), BPS (7.285), Kemendikdasmen, Kemenkeu, BGN, BPKP, BPK, Kemenkum, Kemenham, Kemenkop, BSSN
+	Bebas syarat unggah TOEFL (catatan: Kemendikdasmen menguji B. Inggris langsung pada SKB Tambahan Guru berbobot 15%; Kemenkeu bebas di SK penetapan dan tetap perlu dipantau di portal teknisnya)
+	Kemenhut Polhut/Manggala Agni: tinggi 162/158 cm (Pemula) atau 165/160 cm. Kemenkum: SLTA 28 th, D-III 30 th, S-1/S-2 35 th. Polri: tinggi 155/150 cm
+	Bebas sertifikat bahasa mengacu rekap pengumuman/SK 2026; Kemenimipas merujuk instansi asal Kemenkumham (2024)58
+	Domisili dan Kesiapan Penempatan: Karena CPNS 2026 hanya dibuka di instansi pusat (meski penempatannya tersebar di unit vertikal daerah), data domisili di aplikasi berperan sebagai pengaman karier4. Sistem harus mengonfirmasi kesiapan pengguna mematuhi larangan pindah dengan alasan pribadi minimal 5 tahun sejak diangkat menjadi PNS (Pasal 55 PermenPANRB 18/2026) serta membandingkan kisaran gaji/tunjangan instansi (yang menurut rekap data SSCASN 2026 di portal Analitica berkisar dari sekitar Rp 2,2–8,5 juta di Kemenhut hingga Rp 13–19 juta di BPK) terhadap biaya hidup lokasi penempatan3. Selain itu, domisili dipakai aplikasi untuk memetakan pilihan terdekat di antara 143 titik lokasi ujian CAT19.
+5. Kesalahan Umum, Titik Kelemahan Peserta, dan Kebiasaan Persiapan Terbukti
+Pengalaman seleksi CPNS sebelumnya memperlihatkan bahwa mayoritas kegagalan tidak semata-mata disebabkan oleh ketidakmampuan memahami materi, melainkan oleh kesalahan administratif, jebakan waktu di ruang ujian, serta metode belajar yang keliru.
+Kesalahan Umum dan Solusinya per Tahap Seleksi
+Gugur Administrasi (Tidak Memenuhi Syarat / TMS) — Kritis bagi Pemula: Pada CPNS 2024 yang diikuti sekitar 3,9 juta pelamar (data BKN per 17 September 2024), angka pelamar TMS mencapai ratusan ribu—data verifikasi awal BKN per 26 Agustus 2024 mencatat 25.120 MS berbanding 9.036 TMS (~26,5% dari berkas yang sudah diverifikasi saat itu), dan hingga 9 September 2024 tercatat 245.381 pelamar berstatus TMS (sumber berita merujuk data BKN 2024; keyakinan Tinggi)63. Kesalahan yang paling sering terjadi meliputi ketidakcocokan nama program studi pada transkrip dengan persyaratan jabatan meski hanya berbeda tipis, mengunggah akreditasi kampus terbaru bukan akreditasi saat tahun kelulusan, usia melampaui batas meski selisih satu hari, salah ketik satu huruf tempat lahir atau alamat tujuan surat lamaran, hasil pindai buram atau ukuran berkas melebihi batas 800 KB–1 MB, serta keliru menggunakan meterai59. Khusus pembubuhan e-meterai, kesalahan fatal muncul ketika dokumen diubah setelah e-meterai dipasang atau e-meterai menimpa tanda tangan (berkebalikan dengan meterai tempel fisik yang justru harus disentuh tanda tangan basah)59. Solusi aplikasi: Menyediakan daftar periksa pra-unggah sesuai penyederhanaan 2026—memastikan berkas gabungan surat lamaran dan pernyataan ditandatangani dan dikompres di bawah 800 KB sebelum dibubuhi e-meterai di sebelah kiri tanda tangan (atau memakai meterai tempel), sekaligus memberi tenggat internal unggah maksimal H-7 penutupan (14 Desember 2026)4.
+Kehabisan Waktu di Subtes TIU dan Panik Ruang CAT — Kritis bagi Pemula & Menengah: Arsip FR lapangan dan kesaksian peserta di Quora berulang kali mencatat kasus peserta kehabisan waktu saat mengerjakan soal analitis atau narasi panjang sehingga puluhan soal tersisa14. Kecemasan juga sering dipicu oleh kebiasaan melihat peserta lain selesai lebih cepat dan keluar ruangan, membaca bocoran FR sesaat sebelum masuk ruangan, atau mengubah-ubah jawaban TKP di menit-menit terakhir yang kerap menurunkan nilai15. Solusi aplikasi: Melatih disiplin batas waktu maksimal 60 detik per soal pada putaran pertama simulasi dengan tombol otomatis untuk menandai dan melewati soal panjang, serta menonaktifkan umpan informasi FR pada H-1 hingga hari ujian15.
+Salah Memahami Logika Passing Grade dan Skor Peringkat — Kritis bagi Pemula & Menengah: Banyak peserta terjebak keyakinan keliru bahwa total skor di atas 350–400 sudah pasti aman; kenyataannya, kegagalan 1 poin saja di satu subtes (misalnya TWK 110, TIU 140, TKP 162 dengan total 412) langsung menggugurkan peserta53. Selain itu, mengincar batas minimal semata berisiko tersingkir dari kuota 3 kali formasi46. Solusi aplikasi: Menampilkan peringatan gerbang ambang batas (subtest gatekeeping) di setiap hasil latihan sebelum menghitung peringkat simulasi formasi.
+Terjebak Belajar Hafalan Soal Lama dan Mengabaikan SKB — Kritis bagi Menengah & Lanjutan: Peserta yang hanya menghafal kunci jawaban FR tahun sebelumnya langsung kewalahan ketika bentuk soal dimodifikasi atau kisi-kisi diperbarui seperti pada CPNS 20269. Di tahap akhir, kesaksian peserta di forum Quora menyoroti fenomena berulang: peserta dengan skor SKD tinggi tetap gugur di tahap SKB (pada psikotes, kesamaptaan, atau tes bidang) karena baru mulai mempersiapkan SKB setelah hasil SKD diumumkan21. Solusi aplikasi: Memblokir mode hafalan soal tanpa pembahasan logika konsep dan memicu modul pengenalan SKB segera setelah skor tryout SKD pengguna konsisten melewati angka 390–40028.
+Kebiasaan Persiapan yang Terbukti Membantu Peserta
+Dari penuturan peserta lolos seleksi di Quora, rekomendasi kanal YouTube persiapan (seperti Fandi AP untuk TKP, Viracun, Privat Al Faiz, dan Lesehan Education untuk TWK, serta Sang Tutor untuk TIU), serta rangkuman komunitas belajar di Telegram, Instagram (@idcpns), dan Facebook (sumber forum publik 2021–2026; keyakinan Sedang), terdapat lima kebiasaan paling berdampak15. Kebiasaan tersebut mencakup memulai persiapan berbulan-bulan sebelum pengumuman resmi; membaca tuntas Buku Panduan SSCASN dan FAQ resmi agar bebas masalah teknis; menerapkan jadwal rutin berdurasi terukur (misalnya 30 menit hingga 2 jam setiap hari dengan satu hari istirahat akhir pekan) yang menggabungkan audio-visual YouTube untuk TWK/TKP dan latihan coret-coret kertas berwaktu untuk TIU; mengerjakan tryout mingguan tepat pada jam sesi ujian masing-masing (misal sesi siang yang rawan kantuk); serta melakukan survei lokasi ujian minimal H-115.
+6. Spesifikasi 8 Fitur Aplikasi Belajar Berbasis AI
+Setiap fitur di bawah ini menerjemahkan kebijakan CPNS 2026 dan bukti ilmu kognitif menjadi mekanisme produk yang siap dibangun oleh tim pengembang.
+1. Alur Aplikasi yang Jelas dan Efektif
+Untuk menghindari kebingungan peserta baru sekaligus memotong waktu orientasi, aplikasi dijalankan dalam tiga langkah berurutan yang ringkas:
+1. Pemindai Profil & Kelayakan Formasi (3 menit): Pengguna menginput jenjang/program studi, tahun lulus beserta akreditasi kampus saat lulus, IPK, tanggal lahir, status kepegawaian (umum, PPPK, atau PPPK Paruh Waktu), kepemilikan skor SKD 2024, sertifikat TOEFL/tinggi badan, instansi/jabatan minat, dan domisili/kesiapan pindah 5 tahun. Sistem langsung mengeluarkan status pemenuhan syarat formasi 2026 serta rekomendasi keputusan apakah sebaiknya memakai skor SKD 2024 atau mengikuti SKD 2026.
+2. Tes Diagnostik Kilat Kisi-Kisi 2026 (25 menit): Pengguna mengerjakan paket mini berisi 25 soal perwakilan pola terbaru KepmenPANRB 674/2026 (Penalaran Induktif, Perbandingan 3 Data, Penalaran Matriks, TWK Empat Konsensus/Bahasa Indonesia evaluatif, dan TKP Adaptasi TIK) dengan timer per soal. Hasil tes otomatis menempatkan pengguna ke jalur Pemula, Menengah, atau Lanjutan.
+3. Dasbor Aksi Harian Tunggal: Halaman utama hanya menampilkan tiga kartu tugas hari ini—daftar kartu ulangan berjeda yang jatuh tempo, satu blok latihan materi fokus baru, dan indikator progres skor terhadap target ambang batas (65/80/166), target kompetitif (400+), serta tenggat berkas/SKB.
+2. Jadwal Belajar Terstruktur dan Notifikasi Belajar Terjadwal
+Aplikasi menyediakan dua pilihan kalender belajar: Mode Sprint 60 Hari (khusus pelamar CPNS 2026 menuju 2–21 Februari 2027) dan Mode Jangka Panjang 4–12 Bulan (untuk peserta yang mempersiapkan siklus berikutnya atau CPNS 2027)3. Alih-alih menyusun jadwal satu materi seharian (blocked practice), penjadwalan aplikasi menerapkan kombinasi Spacing dan Interleaving berdasarkan tinjauan ilmu belajar Weinstein et al. (2018) dan eksperimen matematika Rohrer & Taylor (2006) yang mencatat bahwa pemisahan sesi latihan antar minggu dapat menggandakan skor tes tunda 4 minggu kemudian (0,64 berbanding 0,32 pada kelompok tanpa jeda)11.
+Dalam satu hari belajar (6 hari aktif dan 1 hari istirahat penuh setiap minggu), sesi berdurasi 60–75 menit dibagi menjadi blok silang 20 menit per topik terkait (pola A-B-C, misalnya 20 menit TWK kasus, 25 menit TIU campuran verbal/numerik/figural, dan 20 menit TKP), atau dipecah ke pagi setelah bangun tidur dan malam sebelum tidur bagi pengguna yang bekerja17. Notifikasi terjadwal dikirim tepat pada jam pilihan pengguna disertai tautan langsung yang membuka latihan 20 menit pertama tanpa harus menavigasi menu lagi.
+3. Notifikasi Pengingat Latihan Soal Acak (Micro-Retrieval)
+Mengacu pada temuan riset memori bahwa latihan menarik kembali informasi dari ingatan (retrieval practice / self-quizzing) jauh lebih kuat membentuk retensi jangka panjang dibandingkan membaca ulang catatan setelah paparan awal 1–2 kali78, aplikasi mengirimkan notifikasi latihan soal acak 1 hingga 3 kali sehari di luar sesi belajar utama. Setiap notifikasi menyajikan 1 butir soal lintas subtes secara acak—dengan prioritas tinggi pada soal baru 2026 seperti Penalaran Induktif, Perbandingan 3 Data, atau dilema TKP TIK—yang dapat dijawab dalam 60–120 detik langsung dari layar notifikasi. Pendekatan ini memicu efek kesulitan produktif (desirable difficulties) dan interleaving spontan di tengah aktivitas harian peserta77.
+4. Identifikasi Kekurangan Peserta dan Solusinya
+Mesin diagnostik AI memantau performa pengguna secara berkelanjutan pada lima indikator kelemahan utama dan memicu modul perbaikan otomatis yang sesuai untuk Pemula, Menengah, maupun Lanjutan.
+
+
+Jenis Kekurangan Terdeteksi
+	Sinyal Data pada Aplikasi
+	Intervensi Solusi Otomatis oleh AI
+	Defisit Ambang Batas Subtes
+	Skor TWK < 65, TIU < 80, atau TKP < 166 meski skor kumulatif tinggi
+	Mengunci kenaikan level topik lain sementara waktu hingga subtes tertinggal menembus ambang batas plus margin aman (+15 poin); pada TKP, AI membedah alasan perbedaan skor opsi bernilai 4 dan 544
+	Pemborosan Waktu (Time Sink)
+	Waktu jawab > 65 detik di TIU Analitis/Deret atau membaca ulang wacana TWK > 2 kali
+	Mengaktifkan latihan kecepatan (speed-drill) berbatas 45 detik per soal serta simulasi strategi lewati soal panjang pada putaran pertama52
+	Kesenjangan Kisi-Kisi Baru 2026
+	Akurasi < 60% pada Penalaran Induktif, Matriks 3x3, Perbandingan 3 Data, atau TIK Etis
+	Menurunkan tingkat soal ke contoh konkret pola dasar dan menaikkan kompleksitas secara bertahap sambil memblokir soal usang9
+	Ketimpangan Latar Jurusan
+	Lulusan eksakta lemah di TWK/TKP; lulusan sosial/humaniora lemah di Numerik/Figural
+	Menyesuaikan rasio soal harian secara otomatis: memperbesar porsi TWK-TKP bagi alumni MIPA/Teknik dan porsi Numerik-Matriks bagi alumni Sosial/Hukum/Pendidikan15
+	Risiko Gugur Administrasi & SKB
+	TOEFL belum tersedia/kedaluwarsa, prodi tidak cocok, skor stagnan < 390 di formasi ketat, atau SKB non-CAT terlewat
+	Mengirim peringatan dini pengurusan tes TOEFL/berkas sebelum 14 Des 2026 serta membuka modul SKB (60%) begitu skor SKD mencapai >= 4004
+	5. Pertanyaan Rangkuman Materi Penghubung Konsep dan Imajinasi
+Setelah menuntaskan satu sub-materi, aplikasi mengganti rangkuman teks pasif dengan pertanyaan generatif interaktif yang menggabungkan elaborative interrogation (pertanyaan mengapa dan bagaimana), concrete examples (contoh nyata), dan dual coding (pemetaan verbal-visual)11. Meski tinjauan Dunlosky et al. (2013) mencatat bahwa elaborative interrogation dan penjelasan mandiri masih memerlukan lebih banyak evaluasi pada konteks kelas autentik (catatan kehati-hatian ilmiah; keyakinan Sedang–Tinggi)81, kerangka strategi gabungan Weinstein et al. (2018) mendukung penggunaannya untuk membangun keterhubungan antar-konsep11.
+Dalam implementasinya, AI menyesuaikan skenario imajinasi dengan formasi yang dipilih pengguna. Sebagai contoh untuk peminat Kemenhut, Kemenimipas, atau Kejaksaan, pengguna diajak membayangkan situasi: "Anda ditempatkan di unit daerah selama masa ikatan dinas 5 tahun dan diminta tokoh masyarakat setempat melonggarkan prosedur administrasi atas nama kearifan lokal; bagaimana Anda menggabungkan nilai Integritas, prinsip konstitusi UUD 1945, dan sikap Anti Radikalisme menjadi satu respons komunikasi yang tegas sekaligus menjaga harmoni sosial?"7. Pada topik TKP Adaptasi TIK, AI menyajikan skenario insiden kebocoran data layanan publik akibat kesalahan sistem digital baru dan meminta pengguna menjelaskan konflik antara kepatuhan atasan dengan prinsip etis ASN, sedangkan pada TIU Analitis dan Matriks, AI mendorong pengguna membuat sketsa posisi atau alur pola di kertas buram (dual coding) sebelum memilih opsi7.
+6. Panduan Waktu dan Batas Belajar Efektif
+Pengaturan batas belajar harian dalam aplikasi bertumpu pada teori beban kognitif (Cognitive Load Theory, Ashman & Sweller) serta konsep deliberate practice (Ericsson et al., 1993; 2006) yang menegaskan bahwa kemajuan performa ditentukan oleh latihan fokus berupaya tinggi disertai umpan balik, bukan pengulangan mekanis tanpa henti (sumber literatur ilmiah; keyakinan Tinggi)80. Kajian teknik belajar terapan menjelaskan bahwa memecah sesi menjadi interval 20–30 menit disertai jeda istirahat (misalnya empat sesi 30 menit yang tersebar) jauh lebih efektif bagi retensi jangka panjang dibandingkan belajar terus-menerus selama 4 jam dalam satu duduk77. Karena itu, aplikasi menetapkan batas 60–90 menit per hari (dibagi ke 2–3 blok 20–30 menit) bagi Pemula dan peserta yang bekerja penuh waktu, serta batas maksimal 2–3 jam per hari yang wajib dipecah ke pagi, siang, dan malam (dengan maksimal 60 menit per sesi duduk dan wajib 1 hari libur penuh per minggu) bagi peserta Menengah/Lanjutan pada fase intensif H-30 hingga H-717. Jika akurasi pengguna merosot lebih dari 15% dalam satu sesi atau durasi belajar melampaui 3 jam tanpa jeda, AI mengaktifkan mode jeda paksa dan mencegah pola kebut semalam (cramming) yang terbukti lemah untuk retensi ujian bertahap11.
+Sementara itu, di dalam ruang ujian CAT yang menyediakan 100 menit untuk 110 soal (sekitar 54,5 detik per soal; atau 130 menit bagi pelamar disabilitas sensorik netra sesuai KepmenPANRB 674/2026)5, aplikasi menanamkan panduan alokasi waktu berbasis saran tutor dan alumni lolos CPNS21:
+1. TWK (30 soal) dalam 15–20 menit (sekitar 30–40 detik per soal), dengan prinsip langsung tandai dan lewati bila ragu lebih dari 20–45 detik52.
+2. TKP (45 soal) dalam 25–30 menit (sekitar 33–40 detik per soal), mengandalkan pengenalan cepat sikap ASN ideal tanpa overthinking serta memastikan seluruh 45 nomor terisi karena tidak ada nilai nol untuk soal yang dijawab7.
+3. TIU (35 soal) dalam 35–45 menit (sekitar 60–75 detik per soal), dimulai dari soal verbal atau deret yang cepat dikerjakan sebelum masuk ke soal analitis dan hitungan di kertas buram52.
+4. Sisa 5–10 menit untuk meninjau ulang soal TIU yang bertanda ragu-ragu tanpa mengubah jawaban TKP secara impulsif21.
+7. Mesin Pengulangan Berjeda (Spaced Repetition) Terkalibrasi Empiris
+Algoritma spaced repetition aplikasi tidak menggunakan interval tebakan acak, melainkan mengacu pada riset skala besar Cepeda et al. (2008) (lebih dari 1.350 peserta dengan rentang jeda belajar hingga 105 hari dan jarak ujian hingga 350 hari) serta Cepeda et al. (2009) tentang kurva optimal retensi (temporal ridgeline; keyakinan Tinggi untuk prinsip dasar dan Sedang untuk penyesuaian ke jadwal CPNS)13. Tiga temuan utama yang langsung diprogram ke mesin jadwal aplikasi adalah: jeda ulang minimal 1 hari atau lebih secara konsisten mengungguli pengulangan di hari yang sama ketika jarak ujian >= 1 hari84; jarak ulang optimal bertambah seiring makin jauhnya tanggal ujian (retention interval/RI); serta secara proporsional terhadap tanggal ujian, rasio jeda optimal menyusut dari sekitar 20%–40% untuk jarak ujian 1 minggu menjadi sekitar 5%–10% untuk jarak ujian 1 tahun (misalnya optimal sekitar 23 hari atau 7% untuk jarak ujian 350 hari, dan puncak tunggal di kisaran 10–21 hari untuk jarak ujian 70 hari)13.
+
+
+Skenario Kalender & Sisa Waktu (RI)
+	Acuan Empiris Cepeda et al. (2008/2009)
+	Jadwal Pengulangan Bertingkat (Spaced Retrieval)
+	Aturan Penyesuaian Adaptif AI
+	Mode Sprint CPNS 2026 (~60 hari menuju SKD 2 Feb 2027)
+	Mendekati RI 70 hari (kurva optimal ~10–21 hari; syarat dasar jeda >= 1 hari)76
+	Hari 1 (Pahami + recall) -> Hari 2 (+1 hari) -> Hari 5–6 (+3–4 hari) -> Hari 15 (+9–10 hari) -> Hari 33–35 (+18–20 hari) -> H-5 s.d. H-2 (20%–40% minggu akhir = jeda 1–2 hari)
+	Jika gagal menjawab saat ulangan, jeda direset kembali ke +1 hari lalu diperlebar bertahap; jika 2 kali benar cepat (< 35 detik), interval langsung diperpanjang
+	Mode Jangka Panjang 2027 (RI ~180–350 hari)
+	RI 6 bulan (optimal ~26–37 hari) hingga 1 tahun (5%–10% RI, ~18–35 hari)16
+	Hari 1 -> Hari 2 (+1 hari) -> Hari 7 (+5 hari) -> Hari 21 (+14 hari) -> Hari 51–55 (+30 hari) -> berulang tiap 30–35 hari hingga fase sprint H-60
+	Setiap ulangan untuk konsep penalaran (Induktif, Matriks, Silogisme) menyajikan variasi soal baru (transfer), bukan pengulangan teks soal identik78
+	8. Tryout Berstandar CAT BKN dan Sesi Menjelaskan Materi kepada AI
+Fitur evaluasi akhir memadukan simulasi kondisi nyata dengan efek mengajar (learning by teaching). Pada modul Tryout CAT 2026, aplikasi menyediakan simulasi penuh 110 soal dalam 100 menit (plus opsi simulasi SKB 80 atau 100 soal dalam 90 menit sesuai profil jabatan) yang sepenuhnya mengacu pada kisi-kisi KepmenPANRB 674/20265. Fitur ini dilengkapi kalender simulasi mingguan yang secara khusus menyarankan peserta mengerjakan tryout tepat pada jam sesi ujian aslinya setelah jadwal instansi keluar (27 Januari–1 Februari 2027) untuk melatih ketahanan fokus di jam rawan kantuk, disertai proyeksi apakah skor sudah aman di atas ambang batas (65/80/166) dan rentang kompetitif (391–400+)20.
+Pada modul Sesi Menjelaskan Materi kepada AI (Teach-Back), rancangan fitur merujuk pada temuan eksperimen psikologi kognitif mengenai belajar dengan ekspektasi mengajar pada ingatan bebas serta studi Fiorella & Mayer (2013)12. Studi Fiorella & Mayer mencatat bahwa sekadar berharap untuk mengajar hanya meningkatkan skor pada tes pemahaman langsung, tetapi belum tentu bertahan pada tes tertunda apabila peserta tidak benar-benar mempraktikkan penjelasan tersebut12. Oleh sebab itu, aplikasi mewajibkan pengguna menjelaskan secara aktif dalam mode tutup buku (closed-book) kepada AI yang berperan sebagai lawan bicara kritis: AI menanyakan alasan mengapa opsi tertentu pada soal TKP hanya bernilai 3 sedangkan opsi lain bernilai 5, atau meminta pengguna menguraikan langkah logika di balik silogisme dan perbandingan tiga variabel. AI kemudian mengidentifikasi celah penalaran pengguna, meluruskan miskonsepsi saat itu juga, dan menandai topik yang penjelasannya masih kabur ke antrean spaced repetition hari berikutnya.
+Ringkasan Standar Bukti dan Tingkat Keyakinan
+Untuk menjaga akurasi pengembangan kurikulum dan mencegah penyebaran regulasi yang keliru kepada pengguna, seluruh temuan utama dalam riset ini dirangkum beserta jenis sumber, tahun rujukan, dan tingkat keyakinannya per 4 Desember 2026.
+
+
+Kelompok Temuan
+	Jenis Sumber & Perkiraan Tahun
+	Tingkat Keyakinan
+	Catatan Batasan / Verifikasi
+	Jadwal CPNS 2026 & 154.052 formasi di 24 instansi pusat
+	Siaran pers KemenPANRB 409/2026, Surat BKN 7758/2026, Setneg, rekap SSCASN (Nov–Des 2026)
+	Tinggi1
+	Pemda tidak membuka CPNS 2026; rincian 2 dari 24 instansi masih dalam masa pengumuman hingga 9 Des 20263
+	Regulasi 2026 (PermenPANRB 18/2026 & KepmenPANRB 674/2026): 4 perubahan kisi-kisi, PG 65/80/166, ikatan 5 th, skor 2024, bonus TPK 10%, dokumen
+	Dokumen hukum JDIH MenPANRB/Kemkoinfra, siaran pers BKN, laporan media nasional (Nov 2026)
+	Tinggi6
+	PermenPANRB 6/2024 resmi dicabut6; angka nominal PG jalur khusus terkonfirmasi dari beberapa media & portal persiapan karena tabel Lampiran II di salinan PDF yang diperiksa terpotong7
+	Syarat khusus instansi 2026 (TOEFL, usia spesifik, tinggi badan, rapor)
+	Rekap pengumuman instansi 2026 pada portal edukasi CPNS (Nov–Des 2026)
+	Tinggi (instansi dengan nomor SK 2026); Sedang (acuan asal/penetapan awal)58
+	Pengguna wajib melakukan pengecekan silang pada pengumuman resmi instansi di SSCASN sebelum mengirim lamaran
+	Data historis 2018–2024, statistik TMS BKN 2024, & median skor 391
+	Regulasi 2018–2024, rilis BKN 2024, analisis 5.313 formasi Misipns (2024–2026)
+	Tinggi (2021, 2024); Sedang (2018–2019 & analisis Misipns); Rendah (2023)33
+	Median skor 391 berasal dari olah platform non-primer atas 18 instansi 202444; data 2018 mengalami selisih 1 angka TIU antar sumber dan data 2019/2023 tidak lengkap utuh33
+	Pola soal lapangan (FR) & kebiasaan sukses peserta
+	Arsip FR (2021, 2024), forum Quora, kanal YouTube persiapan (2021–2026)
+	Sedang14
+	Bersifat observasional/anekdotal; tidak ada data primer TikTok, X, Reddit, Kaskus, WhatsApp, Discord, maupun berkas unggahan pengguna
+	Parameter spacing, interleaving, retrieval, elaborative interrogation, & teach-back
+	Jurnal & buku psikologi kognitif teruji sejawat (2006–2018)
+	Tinggi (prinsip umum); Sedang (kalibrasi sprint CPNS & elaborasi kelas autentik)11
+	Interval Cepeda et al. berasal dari eksperimen fakta/konsep umum sehingga perlu kalibrasi adaptif berkelanjutan dari data performa pengguna aplikasi16
+	Karya yang dikutip
+1. Jadwal CPNS 2026 Resmi BKN Lengkap Instansi yang Buka Seleksi, https://www.detik.com/jogja/bisnis/d-8772592/jadwal-cpns-2026-resmi-bkn-lengkap-instansi-yang-buka-seleksi
+2. Seleksi CPNS 2026 Segera Dibuka, Total Kebutuhan Sebesar, https://menpan.go.id/media/2026/11/25/siaran-pers-seleksi-cpns-2026-segera-dibuka-total-kebutuhan-sebesar-154052.pdf
+3. Formasi CPNS 2026: Cara Cek dan Rekap Lulusan SMA–S3, https://analitica.id/layanan/cpns/formasi
+4. Instansi CPNS 2026: Daftar 24 Instansi dan Formasinya - Portolabs, https://portolabs.id/app/blog/instansi-cpns-2026
+5. Bedah Kisi-Kisi SKD CPNS 2026 Sesuai KepmenPANRB Nomor, https://www.jurnal-adhikari.id/bedah-kisi-kisi-skd-cpns-2026-terbaru/
+6. Permen PAN RB No. 18 Tahun 2026 - JDIH Kemenko Infra, https://jdih.kemenkoinfra.go.id/permenpanrb-no-18-tahun-2026
+7. keputusan menteri pendayagunaan aparatur negara - SALINAN, https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf
+8. Aturan Baru CPNS 2026 (PermenPANRB 18/2026): Bobot & Sanksi, https://blog.analitica.id/aturan-baru-pengadaan-cpns-2026-permenpanrb-18-2026/
+9. Kisi-Kisi SKD CPNS 2026/2027 KepmenPANRB 674 & PHTC, https://gaspolsukses.com/blog/kisi-kisi-skd-cpns-2026-kepmenpanrb-674-phtc/
+10. Kisi-kisi Soal SKD Berubah di CPNS 2026, Ini Perbedaannya Dibanding CPNS 2024, https://makassar.tribunnews.com/news/1859694/kisi-kisi-soal-skd-berubah-di-cpns-2026-ini-perbedaannya-dibanding-cpns-2024
+11. When do the 6 Strategies for Effective Learning Work Best?, https://www.learningscientists.org/blog/2017/4/20-1
+12. (PDF) Expecting to teach enhances learning and organization of, https://www.researchgate.net/publication/262533649_Expecting_to_teach_enhances_learning_and_organization_of_knowledge_in_free_recall_of_text_passages
+13. Spacing Effects in Learning - computational cognition lab, https://www.evullab.org/pdf/CepedaVulRohrerWixtedPashler-PS-2008.pdf
+14. Laporan FR SKD CPNS 2024 Sesi 1 | PDF - Scribd, https://id.scribd.com/document/561310490/FR-SKD-hari-pertama-sesi-1-dari-maria
+15. Apa saja tips supaya lolos tes CPNS? - Quora, https://id.quora.com/Apa-saja-tips-supaya-lolos-tes-CPNS
+16. Spacing effects in learning: a temporal ridgeline of optimal retention, https://pubmed.ncbi.nlm.nih.gov/19076480/
+17. Apa saja trik untuk lulus seleksi CPNS? - Quora, https://id.quora.com/Apa-saja-trik-untuk-lulus-seleksi-CPNS
+18. Bagaimana tips dan trik untuk membahas soal CPNS tanpa bimbel, https://id.quora.com/Bagaimana-tips-dan-trik-untuk-membahas-soal-CPNS-tanpa-bimbel-sedangkan-kita-sedang-bekerja
+19. Seleksi CPNS 2026 Dibuka 27 November, Pemerintah Siapkan, https://www.setneg.go.id/baca/index/seleksi_cpns_2026_dibuka_27_november_pemerintah_siapkan_154052_formasi
+20. BKN Rilis Jadwal Seleksi CPNS 2026 untuk 154.052 Formasi di 24 Instansi, Catat Tanggal Pentingnya, https://belitung.tribunnews.com/news/219718/bkn-rilis-jadwal-seleksi-cpns-2026-untuk-154052-formasi-di-24-instansi-catat-tanggal-pentingnya
+21. Bagaimana strategi mengerjakan tes CPNS? - Quora, https://id.quora.com/Bagaimana-strategi-mengerjakan-tes-CPNS
+22. Pendaftaran CPNS 2026 Dibuka 27 November, Syarat Dokumen, https://menpan.go.id/posts/pendaftaran-cpns-2026-dibuka-27-november-syarat-dokumen-kini-lebih-sederhana
+23. Daftar CPNS 2026 Lebih Mudah, Pelamar Tak Wajib Lampirkan, https://m.kumparan.com/kumparanbisnis/daftar-cpns-2026-lebih-mudah-pelamar-tak-wajib-lampirkan-ijazah-hingga-e-meterai-28dpZ5qvS3n
+24. Syarat Dokumen CPNS 2026: Yang Berubah dan Tetap Wajib, https://portolabs.id/app/blog/syarat-dokumen-cpns-2026
+25. Link Resmi Pendaftaran CPNS 2026 di SSCASN, Cek Syarat, https://www.detik.com/sulsel/berita/d-8772571/link-resmi-pendaftaran-cpns-2026-di-sscasn-cek-syarat-dokumen-terbaru
+26. Isi PermenPANRB 18/2026 Aturan Seleksi CPNS Terbaru - Tirto.id, https://tirto.id/isi-permenpanrb-182026-aturan-seleksi-cpns-terbaru-iefu
+27. KemenPANRB Terbitkan Aturan Seleksi CPNS 2026, Ini Passing, https://eranews.id/aturan-seleksi-cpns-2026-kepmenpanrb-674-passing-grade-skd-dan-mekanisme/
+28. SKB CPNS 2026 Adalah? Jadwal, Format CAT, Bobot 60% - Drillo.id, https://www.drillo.id/blog/skb-cpns-2026
+29. Bonus Nilai SKB 10 Persen untuk Peserta Tes Kopdes dan KNMP di, https://beritawonogiri.com/bonus-nilai-skb-cpns-2026-peserta-kopdes-knmp/
+30. Syarat CPNS 2026: Batas Usia, PPPK, dan PPPK Paruh Waktu, https://karircpns.id/syarat-cpns-2026-batas-usia-pppk
+31. Formasi CPNS 2026 — Jadwal, Kuota & Persiapan - MisiPNS, https://www.misipns.com/cpns/2026
+32. Inilah Tanggal Pembukaan Daftar CPNS 2026 (23 ... - Piradio, https://piradio.jabarprov.go.id/detail_artikel/inilah-tanggal-pembukaan-daftar-cpns-2026-23-november-2026-158-ribu-formasi-tersedia-cek-jadwal-lengkap-dan-cara-daftarnya-di-sini
+33. Passing Grade, https://bkpsdm.cirebonkota.go.id/artikel/passing-grade
+34. menteri - pendayagunaan aparatur negara - dan reformasi birokrasi, https://www.bkn.go.id/wp-content/uploads/2021/07/KEPUTUSAN-MENTERI-PANRB-NOMOR-1023-TENTANG-NILAI-AMBANG-BATAS-SKD-CPNS-2021.pdf
+35. peraturan menteri pendayagunaan aparatur negara dan, https://fbs.unesa.ac.id/index.php/downloadlink/337554ce-3e94-41d5-ba9d-ebdbb79211e1
+36. Peserta Seleksi CPNS Jalur Umum Harus Lulus 'Passing Grade, https://setkab.go.id/peserta-seleksi-cpns-jalur-umum-harus-lulus-passing-grade-jalur-khusus-gunakan-ranking/
+37. Permen PAN & RB No. 37 Tahun 2018 tentang Nilai Ambang Batas, https://peraturan.bpk.go.id/Details/132552/permen-pan-rb-no-37-tahun-2018
+38. peraturan menteri pendayagunaan aparatur negara dan - SALINAN, https://peraturan.bpk.go.id/Download/135316/Permenpan%20Nomor%2024%20Tahun%202019.pdf
+39. Rincian Nilai Ambang Batas CPNS 2019: TWK, TIU dan TKP - Tirto.id, https://tirto.id/rincian-nilai-ambang-batas-cpns-2019-twk-tiu-dan-tkp-elx6
+40. CPNS 2019: Ambang Batas Kelulusan CPNS Diturunkan, Kualitas, https://lampungpro.co/news/cpns-2019-ambang-batas-kelulusan-cpns-diturunkan-kualitas-diklaim-tak-turun
+41. Kementerian PANRB Tetapkan Passing Grade SKD CPNS 2021, https://menpan.go.id/posts/kementerian-panrb-tetapkan-passing-grade-skd-cpns-2021
+42. Passing Grade CPNS 2021 di SKD, Begini Ketentuan dan, https://www.detik.com/edu/detikpedia/d-5662189/passing-grade-cpns-2021-di-skd-begini-ketentuan-dan-pembobotan-tiap-tes
+43. Keputusan Menteri PAN-RB No. 651 Tahun 2023, https://www.bkn.go.id/regulasi/keputusan-menteri-pan-rb-no-651-tahun-2023/
+44. SKD Adalah? Arti SKD CPNS, Materi TWK TIU TKP & Skor Aman, https://www.misipns.com/blog/apa-itu-skd-cpns
+45. FR SKD CPNS 2024 (Terbaru 16 Oktober 2024) - Analitica Blog, https://blog.analitica.id/fr-skd-cpns-terbaru/
+46. Passing Grade SKD CPNS 2026 Resmi: TWK 65, TIU 80, TKP 166, https://www.drillo.id/blog/passing-grade-skd-cpns
+47. Download KepmenPANRB No. 321 Tahun 2024 tentang NAB, https://catatanasn.com/download-kepmenpanrb-no-321-tahun-2024-tentang-nab-passing-grade-skd-pns-t-a-2024/
+48. Link PDF KepmenPANRB No 321 2024 tentang Nilai Ambang Batas, https://tirto.id/link-pdf-kepmenpanrb-no-321-2024-tentang-nilai-ambang-batas-cpns-g2cL
+49. Link Download Kisi-Kisi SKD CPNS 2026 PDF Resmi - Suara.com, https://www.suara.com/lifestyle/2026/11/26/165500/link-download-kisi-kisi-skd-cpns-2026-pdf-resmi-lengkap-ada-twk-tiu-dan-tkp
+50. MenPAN RB Tetapkan Passing Grade SKD CPNS 2026, Ini, https://www.detik.com/sumut/berita/d-8771883/menpan-rb-tetapkan-passing-grade-skd-cpns-2026-ini-rinciannya
+51. Nilai Ambang Batas CPNS 2023 | PDF - Scribd, https://id.scribd.com/document/469843206/Kupas-Tuntas-SKD-CPNS-Oleh-Vinny-Yuliani-Sundara
+52. Tips Manajemen Waktu Saat Mengerjakan SKD dengan Sistem CAT, https://sinaucpns.com/blog/tips-manajemen-waktu-skd-sistem-cat
+53. Passing Grade SKD CPNS: TWK 65, TIU 80, TKP 166 | PintuASN, https://www.pintuasn.com/passing-grade-skd-cpns
+54. TWK, TIU, TKP Itu Apa? Isi Tiap Subtes, Jumlah Soal, dan ... - Pintarly, https://www.pintarly.id/artikel/apa-itu-twk-tiu-tkp
+55. 70 Soal TIU Sinonim-Antonim SKD CPNS 2024 dan Jawabannya, https://tirto.id/contoh-soal-tiu-skd-cpns-sinonim-antonim-pdf-jawaban-gR1n
+56. Kisi-Kisi SKD CPNS 2027: Materi TWK, TIU, TKP, Jumlah Soal dan, https://www.liputan6.com/hot/read/8347571/kisi-kisi-skd-cpns-2027
+57. Ini Aturan CPNS 2026 Resmi: Rincian Tes SKD, SKB, Waktu, Soal, https://www.latihancat.com/aturan-cpns-2026-kepmenpanrb-674-skd-skb-passing-grade/
+58. Syarat CPNS 2026 per Instansi: Usia, IPK, Tinggi Badan, https://patriotmuda.id/blog/syarat-cpns-2026-per-instansi/
+59. Apa Itu TMS CPNS 2024 & Alasan Tidak Lolos Seleksi Administrasi?, https://tirto.id/apa-itu-tms-cpns-alasan-tidak-lolos-seleksi-administrasi-gRf4
+60. Bagaimana tips lolos CPNS tahun 2026? - Quora, https://id.quora.com/Bagaimana-tips-lolos-CPNS-tahun-2026
+61. Syarat TOEFL CPNS 2026 per Instansi Terbaru, https://toeflacademy.id/syarat-toefl-cpns-2026-per-instansi/
+62. Daftar Instansi CPNS 2026 Wajib & Bebas TOEFL (Skor Resmi), https://gaspolsukses.com/blog/instansi-yang-mensyaratkan-toefl-cpns-skor-aturan/
+63. Penyebab Tidak Memenuhi Syarat Seleksi Administrasi CPNS 2024, https://news.detik.com/berita/d-7512723/penyebab-tidak-memenuhi-syarat-seleksi-administrasi-cpns-2024
+64. BKN Ungkap 245.381 Pelamar CPNS Tidak Lolos Administrasi Atau, https://linggaupos.disway.id/nasional/read/673009/bkn-ungkap-245381-pelamar-cpns-tidak-lolos-administrasi-atau-tms-ini-penyebabnya
+65. Pendaftaran di Portal BKN Berakhir, Jumlah Pelamar CPNS 2024, https://www.bkn.go.id/pendaftaran-di-portal-bkn-berakhir-jumlah-pelamar-cpns-2024-capai-39-juta/
+66. Statistik Pelamar CPNS 2024 HARI ke-7 di Data BKN Pukul 14.00, https://pojoksatu.id/edugov/statistik-pelamar-cpns-2024-hari-ke-7-di-data-bkn-pukul-14-00-wib-pahami-status-verifikasi-ms-dan-tms-cek-perbandingan-formasi-dan-jumlah-pelamar
+67. Saat mendaftar cpns, saya salah menulis satu huruf di tempat lahir, https://id.quora.com/Saat-mendaftar-cpns-saya-salah-menulis-satu-huruf-di-tempat-lahir-apakah-itu-memengaruhi-terjadinya-tms
+68. Jangan Sampai TMS! Ini Cara Pembubuhan E-Meterai yang Benar pada Surat Lamaran CPNS 2026, https://www.suara.com/tekno/2026/11/30/134951/jangan-sampai-tms-ini-cara-pembubuhan-e-meterai-yang-benar-pada-surat-lamaran-cpns-2026
+69. Penyebab TMS CPNS: 7 Kesalahan yang Bikin Gagal Administrasi, https://www.pintuasn.com/blog/penyebab-tms-cpns-seleksi-administrasi
+70. Tips agar lolos test cpns ? - Quora, https://id.quora.com/Tips-agar-lolos-test-cpns
+71. Berapa kali kamu gagal tes CPNS? - Quora, https://id.quora.com/Berapa-kali-kamu-gagal-tes-CPNS
+72. Bagaimana perasaanmu setelah gagal CPNS? - Quora, https://id.quora.com/Bagaimana-perasaanmu-setelah-gagal-CPNS
+73. Buat kamu yang lolos/gagal seleksi PNS, adakah yang ingin ... - Quora, https://id.quora.com/Buat-kamu-yang-lolos-gagal-seleksi-PNS-adakah-yang-ingin-kamu-ceritakan-tentang-kesuksesan-kegagalan-dalam-proses-seleksi
+74. Bagaimana caranya belajar untuk cpns dalam 4 bulan? Saya tidak, https://id.quora.com/Bagaimana-caranya-belajar-untuk-cpns-dalam-4-bulan-Saya-tidak-pernah-serius-belajar-sejak-dulu-jadi-tidak-tau-harus-mulai-darimana
+75. (PDF) Teaching the science of learning - ResearchGate, https://www.researchgate.net/publication/321667981_Teaching_the_science_of_learning
+76. Using Spacing to Enhance Diverse Forms of Learning - ERIC, https://files.eric.ed.gov/fulltext/ED536925.pdf
+77. 5 scientific study techniques: Interleaving, spaced repetition, https://cognitiontoday.com/how-to-study-5-scientific-study-techniques/
+78. Evidence-Based Study Techniques: What Actually Works - Chapterly, https://chapterly.ai/blog/evidence-based-study-techniques
+79. Strategies for Making Learning Last: Retrieval Practice, Spaced, https://cirl.etoncollege.com/strategies-for-making-learning-last-retrieval-practice-spaced-practice-and-interleaving/
+80. Cognitive Science in the Classroom: - Potential Plus, https://potentialplusuk.org/wp-content/uploads/2022/02/Cognitive_Science_in_the_classroom_-_Evidence_and_practice_.pdf
+81. Improving Students' Learning With Effective Learning Techniques, https://www.whz.de/fileadmin/lehre/hochschuldidaktik/docs/dunloskiimprovingstudentlearning.pdf
+82. (PDF) Learning by Teaching - ResearchGate, https://www.researchgate.net/publication/369588588_Learning_by_Teaching
+83. The Spacing Effect in Skills Training and Deliberate Practice, https://www.virtra.com/the-spacing-effect-in-skills-training-and-deliberate-practice/
+84. Optimizing Distributed Practice - Computer Science, https://home.cs.colorado.edu/~mozer/Research/Selected%20Publications/reprints/Cepedaetal2009.pdf
+85. Spacing effects in learning: A temporal ridgeline of optimal retention, https://www.thewhyweproject.com/studies/cepeda-spacing-effects-in-learning-a-temporal-ridgeline-of-optimal-retention
+86. The science of effective learning with spacing and retrieval practice, https://www.researchgate.net/publication/362093173_The_science_of_effective_learning_with_spacing_and_retrieval_practice

@@ -1,0 +1,236 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- Entity Validation Helpers ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.educationLevel in ['SMA_SMK', 'D_III', 'D_IV', 'S_1', 'S_2', 'S_3'] &&
+             data.majorGroup in ['SAINS_TEKNIK', 'SOSIAL_HUKUM', 'PENDIDIKAN', 'KESEHATAN', 'UMUM'] &&
+             data.studyProgram is string && data.studyProgram.size() <= 100 &&
+             data.gpa is number && data.gpa >= 0.0 && data.gpa <= 4.0 &&
+             data.graduationYear is int && data.graduationYear >= 1990 && data.graduationYear <= 2030 &&
+             data.accreditationAtGrad in ['UNGGUL_A', 'BAIK_SEKALI_B', 'BAIK_C', 'BELUM_DIKETAHUI'] &&
+             data.birthYear is int && data.birthYear >= 1980 && data.birthYear <= 2012 &&
+             data.employmentStatus in ['UMUM', 'PPPK_AKTIF', 'PPPK_PARUH_WAKTU'] &&
+             data.targetInstitutionId is string && data.targetInstitutionId.size() <= 40 &&
+             data.pathway in ['UMUM', 'CUM_LAUDE', 'DIASPORA', 'DISABILITAS', 'PAPUA'] &&
+             data.toeflScore is int && data.toeflScore >= 0 && data.toeflScore <= 677 &&
+             data.heightCm is int && data.heightCm >= 0 && data.heightCm <= 230 &&
+             data.skd2024Score is int && data.skd2024Score >= 0 && data.skd2024Score <= 550 &&
+             data.skd2024Eligible is bool &&
+             data.readyFor5YearBond is bool &&
+             data.domicileCity is string && data.domicileCity.size() <= 80 &&
+             data.skillTier in ['BELUM_DIAGNOSTIK', 'PEMULA', 'MENENGAH', 'LANJUTAN'] &&
+             data.scheduleMode in ['SPRINT_60_HARI', 'JANGKA_PANJANG_2027'] &&
+             data.studyMinutesToday is int && data.studyMinutesToday >= 0 && data.studyMinutesToday <= 600 &&
+             data.dailyStudyCapMinutes is int && data.dailyStudyCapMinutes >= 30 && data.dailyStudyCapMinutes <= 240 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 1000 &&
+             data.onboardingDone is bool &&
+             data.diagnosticDone is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             data.microRetrievalPerDay is int && data.microRetrievalPerDay >= 0 && data.microRetrievalPerDay <= 5;
+    }
+
+    function isValidSpacedCard(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.topicId is string && data.topicId.size() >= 1 && data.topicId.size() <= 64 &&
+             data.subtest in ['TWK', 'TIU', 'TKP', 'SKB'] &&
+             data.categoryLabel is string && data.categoryLabel.size() >= 1 && data.categoryLabel.size() <= 80 &&
+             data.conceptTitle is string && data.conceptTitle.size() >= 1 && data.conceptTitle.size() <= 140 &&
+             data.stageIndex is int && data.stageIndex >= 0 && data.stageIndex <= 10 &&
+             data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 60 &&
+             data.nextDueEpochDay is int && data.nextDueEpochDay >= 19000 && data.nextDueEpochDay <= 30000 &&
+             data.consecutiveFastCorrect is int && data.consecutiveFastCorrect >= 0 && data.consecutiveFastCorrect <= 100 &&
+             data.totalAttempts is int && data.totalAttempts >= 0 && data.totalAttempts <= 1000 &&
+             data.correctAttempts is int && data.correctAttempts >= 0 && data.correctAttempts <= 1000 &&
+             data.lastAccuracyPct is int && data.lastAccuracyPct >= 0 && data.lastAccuracyPct <= 100 &&
+             data.avgSecondsPerQuestion is int && data.avgSecondsPerQuestion >= 0 && data.avgSecondsPerQuestion <= 600 &&
+             data.flaggedForTeachBack is bool;
+    }
+
+    function isValidStudySession(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.sessionType in [
+               'DIAGNOSTIC_2026', 'TRYOUT_SKD_CAT', 'TRYOUT_SKB_CAT',
+               'INTERLEAVED_DRILL', 'MICRO_RETRIEVAL', 'TEACH_BACK', 'BRIDGING_SCENARIO'
+             ] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.twkScore is int && data.twkScore >= 0 && data.twkScore <= 150 &&
+             data.tiuScore is int && data.tiuScore >= 0 && data.tiuScore <= 175 &&
+             data.tkpScore is int && data.tkpScore >= 0 && data.tkpScore <= 225 &&
+             data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 550 &&
+             data.passedGate is bool &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 10800 &&
+             data.avgSecondsPerItem is int && data.avgSecondsPerItem >= 0 && data.avgSecondsPerItem <= 600 &&
+             data.weaknessSummary is string && data.weaknessSummary.size() <= 600 &&
+             data.aiFeedback is string && data.aiFeedback.size() <= 2000;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'educationLevel', 'majorGroup', 'studyProgram',
+                         'gpa', 'graduationYear', 'accreditationAtGrad', 'birthYear', 'employmentStatus',
+                         'targetInstitutionId', 'pathway', 'toeflScore', 'heightCm', 'skd2024Score',
+                         'skd2024Eligible', 'readyFor5YearBond', 'domicileCity', 'skillTier',
+                         'scheduleMode', 'studyMinutesToday', 'dailyStudyCapMinutes', 'streakDays',
+                         'onboardingDone', 'diagnosticDone', 'reminderHour', 'reminderMinute',
+                         'microRetrievalPerDay', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'educationLevel', 'majorGroup', 'studyProgram',
+                         'gpa', 'graduationYear', 'accreditationAtGrad', 'birthYear', 'employmentStatus',
+                         'targetInstitutionId', 'pathway', 'toeflScore', 'heightCm', 'skd2024Score',
+                         'skd2024Eligible', 'readyFor5YearBond', 'domicileCity', 'skillTier',
+                         'scheduleMode', 'studyMinutesToday', 'dailyStudyCapMinutes', 'streakDays',
+                         'onboardingDone', 'diagnosticDone', 'reminderHour', 'reminderMinute',
+                         'microRetrievalPerDay', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         // Action 1: Update profile & CPNS 2026 eligibility scanner fields
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'educationLevel', 'majorGroup', 'studyProgram',
+                           'gpa', 'graduationYear', 'accreditationAtGrad', 'birthYear', 'employmentStatus',
+                           'targetInstitutionId', 'pathway', 'toeflScore', 'heightCm', 'skd2024Score',
+                           'skd2024Eligible', 'readyFor5YearBond', 'domicileCity', 'scheduleMode',
+                           'dailyStudyCapMinutes', 'onboardingDone', 'reminderHour', 'reminderMinute',
+                           'microRetrievalPerDay', 'updatedAt'
+                         ]) ||
+                         // Action 2: Update diagnostic tier, study minutes, and streak progress
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'skillTier', 'diagnosticDone', 'studyMinutesToday', 'streakDays', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Spaced Repetition Cards Subcollection
+      match /spacedCards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(cardId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'topicId', 'subtest', 'categoryLabel', 'conceptTitle',
+                           'stageIndex', 'intervalDays', 'nextDueEpochDay', 'consecutiveFastCorrect',
+                           'totalAttempts', 'correctAttempts', 'lastAccuracyPct', 'avgSecondsPerQuestion',
+                           'flaggedForTeachBack', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'topicId', 'subtest', 'categoryLabel', 'conceptTitle',
+                           'stageIndex', 'intervalDays', 'nextDueEpochDay', 'consecutiveFastCorrect',
+                           'totalAttempts', 'correctAttempts', 'lastAccuracyPct', 'avgSecondsPerQuestion',
+                           'flaggedForTeachBack', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSpacedCard(incoming()) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+        allow update: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidSpacedCard(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().topicId == existing().topicId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         (
+                           // Action: Record spaced review outcome or Teach-Back flag
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'stageIndex', 'intervalDays', 'nextDueEpochDay', 'consecutiveFastCorrect',
+                             'totalAttempts', 'correctAttempts', 'lastAccuracyPct', 'avgSecondsPerQuestion',
+                             'flaggedForTeachBack', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(cardId);
+      }
+
+      // Study & Tryout Sessions Subcollection
+      match /studySessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'sessionType', 'title', 'twkScore', 'tiuScore', 'tkpScore',
+                           'totalScore', 'passedGate', 'durationSeconds', 'avgSecondsPerItem',
+                           'weaknessSummary', 'aiFeedback', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'sessionType', 'title', 'twkScore', 'tiuScore', 'tkpScore',
+                           'totalScore', 'passedGate', 'durationSeconds', 'avgSecondsPerItem',
+                           'weaknessSummary', 'aiFeedback', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidStudySession(incoming()) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+        allow update: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         isValidStudySession(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sessionType == existing().sessionType &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         (
+                           // Action: Attach AI feedback summary after session completion
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'weaknessSummary', 'aiFeedback', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}

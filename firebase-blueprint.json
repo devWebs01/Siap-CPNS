@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "UserStudyProfile": {
+      "title": "UserStudyProfile",
+      "description": "Profil pelamar CPNS 2026, status kelayakan formasi, jalur belajar, dan target harian.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID pemilik profil" },
+        "displayName": { "type": "string", "description": "Nama tampilan peserta" },
+        "educationLevel": {
+          "type": "string",
+          "enum": ["SMA_SMK", "D_III", "D_IV", "S_1", "S_2", "S_3"],
+          "description": "Jenjang pendidikan terakhir"
+        },
+        "majorGroup": {
+          "type": "string",
+          "enum": ["SAINS_TEKNIK", "SOSIAL_HUKUM", "PENDIDIKAN", "KESEHATAN", "UMUM"],
+          "description": "Rumpun jurusan untuk penyeimbangan rasio TWK/TIU/TKP"
+        },
+        "studyProgram": { "type": "string", "description": "Nama program studi pada transkrip" },
+        "gpa": { "type": "number", "description": "IPK atau nilai rata-rata (0.0 - 4.0)" },
+        "graduationYear": { "type": "integer", "description": "Tahun kelulusan ijazah" },
+        "accreditationAtGrad": {
+          "type": "string",
+          "enum": ["UNGGUL_A", "BAIK_SEKALI_B", "BAIK_C", "BELUM_DIKETAHUI"],
+          "description": "Akreditasi saat tanggal kelulusan"
+        },
+        "birthYear": { "type": "integer", "description": "Tahun lahir pelamar" },
+        "employmentStatus": {
+          "type": "string",
+          "enum": ["UMUM", "PPPK_AKTIF", "PPPK_PARUH_WAKTU"],
+          "description": "Status kepegawaian sesuai PermenPANRB 18/2026 & 9/2026"
+        },
+        "targetInstitutionId": { "type": "string", "description": "ID instansi pusat target CPNS 2026" },
+        "pathway": {
+          "type": "string",
+          "enum": ["UMUM", "CUM_LAUDE", "DIASPORA", "DISABILITAS", "PAPUA"],
+          "description": "Jalur kebutuhan CPNS 2026"
+        },
+        "toeflScore": { "type": "integer", "description": "Skor TOEFL PBT/ITP/Prediction yang dimiliki" },
+        "heightCm": { "type": "integer", "description": "Tinggi badan dalam sentimeter" },
+        "skd2024Score": { "type": "integer", "description": "Skor SKD 2024 jika pernah memenuhi ambang batas" },
+        "skd2024Eligible": { "type": "boolean", "description": "Status kelayakan penggunaan skor SKD 2024" },
+        "readyFor5YearBond": { "type": "boolean", "description": "Kesiapan ikatan dinas 5 tahun tanpa pindah (Pasal 55)" },
+        "domicileCity": { "type": "string", "description": "Kota domisili untuk rekomendasi lokasi CAT" },
+        "skillTier": {
+          "type": "string",
+          "enum": ["BELUM_DIAGNOSTIK", "PEMULA", "MENENGAH", "LANJUTAN"],
+          "description": "Level penguasaan materi hasil tes diagnostik 2026"
+        },
+        "scheduleMode": {
+          "type": "string",
+          "enum": ["SPRINT_60_HARI", "JANGKA_PANJANG_2027"],
+          "description": "Kalender belajar Cepeda et al."
+        },
+        "studyMinutesToday": { "type": "integer", "description": "Menit belajar terakumulasi hari ini" },
+        "dailyStudyCapMinutes": { "type": "integer", "description": "Batas menit belajar harian efektif" },
+        "streakDays": { "type": "integer", "description": "Runtutan hari belajar aktif" },
+        "onboardingDone": { "type": "boolean", "description": "Status penyelesaian pemindai profil" },
+        "diagnosticDone": { "type": "boolean", "description": "Status penyelesaian tes diagnostik 2026" },
+        "reminderHour": { "type": "integer", "description": "Jam pengingat belajar terjadwal" },
+        "reminderMinute": { "type": "integer", "description": "Menit pengingat belajar terjadwal" },
+        "microRetrievalPerDay": { "type": "integer", "description": "Frekuensi latihan soal acak harian (1-3)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Waktu pembuatan (serverTimestamp)" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Waktu pembaruan terakhir (serverTimestamp)" }
+      },
+      "required": [
+        "userId", "displayName", "educationLevel", "majorGroup", "studyProgram",
+        "gpa", "graduationYear", "accreditationAtGrad", "birthYear", "employmentStatus",
+        "targetInstitutionId", "pathway", "toeflScore", "heightCm", "skd2024Score",
+        "skd2024Eligible", "readyFor5YearBond", "domicileCity", "skillTier",
+        "scheduleMode", "studyMinutesToday", "dailyStudyCapMinutes", "streakDays",
+        "onboardingDone", "diagnosticDone", "reminderHour", "reminderMinute",
+        "microRetrievalPerDay", "createdAt", "updatedAt"
+      ]
+    },
+    "SpacedCardProgress": {
+      "title": "SpacedCardProgress",
+      "description": "Kartu konsep pengulangan berjeda terkalibrasi Cepeda et al. (2008/2009).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID pemilik kartu" },
+        "topicId": { "type": "string", "description": "ID topik kurikulum 2026" },
+        "subtest": { "type": "string", "enum": ["TWK", "TIU", "TKP", "SKB"], "description": "Subtes CPNS" },
+        "categoryLabel": { "type": "string", "description": "Label kategori materi kisi-kisi 2026" },
+        "conceptTitle": { "type": "string", "description": "Judul konsep atau pola soal" },
+        "stageIndex": { "type": "integer", "description": "Tahap interval pengulangan berjeda saat ini" },
+        "intervalDays": { "type": "integer", "description": "Jarak jeda ulang dalam hari" },
+        "nextDueEpochDay": { "type": "integer", "description": "Tanggal jatuh tempo ulangan (epoch day)" },
+        "consecutiveFastCorrect": { "type": "integer", "description": "Jumlah jawaban benar cepat (<35 detik) berturut-turut" },
+        "totalAttempts": { "type": "integer", "description": "Total percobaan latihan" },
+        "correctAttempts": { "type": "integer", "description": "Total jawaban benar/skor tinggi" },
+        "lastAccuracyPct": { "type": "integer", "description": "Akurasi terakhir (0-100)" },
+        "avgSecondsPerQuestion": { "type": "integer", "description": "Rata-rata waktu jawab per soal (detik)" },
+        "flaggedForTeachBack": { "type": "boolean", "description": "Penanda masuk antrean Teach-Back AI" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Waktu dibuat (serverTimestamp)" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Waktu diperbarui (serverTimestamp)" }
+      },
+      "required": [
+        "userId", "topicId", "subtest", "categoryLabel", "conceptTitle",
+        "stageIndex", "intervalDays", "nextDueEpochDay", "consecutiveFastCorrect",
+        "totalAttempts", "correctAttempts", "lastAccuracyPct", "avgSecondsPerQuestion",
+        "flaggedForTeachBack", "createdAt", "updatedAt"
+      ]
+    },
+    "StudySessionRecord": {
+      "title": "StudySessionRecord",
+      "description": "Catatan sesi Tryout CAT BKN, Diagnostik 2026, Latihan Silang, dan Sesi Teach-Back AI.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID pemilik catatan" },
+        "sessionType": {
+          "type": "string",
+          "enum": ["DIAGNOSTIC_2026", "TRYOUT_SKD_CAT", "TRYOUT_SKB_CAT", "INTERLEAVED_DRILL", "MICRO_RETRIEVAL", "TEACH_BACK", "BRIDGING_SCENARIO"],
+          "description": "Jenis sesi belajar atau evaluasi"
+        },
+        "title": { "type": "string", "description": "Judul ringkas sesi" },
+        "twkScore": { "type": "integer", "description": "Skor TWK (0-150)" },
+        "tiuScore": { "type": "integer", "description": "Skor TIU (0-175)" },
+        "tkpScore": { "type": "integer", "description": "Skor TKP (0-225)" },
+        "totalScore": { "type": "integer", "description": "Skor total SKD atau persentase sesi (0-550)" },
+        "passedGate": { "type": "boolean", "description": "Status memenuhi seluruh ambang batas subtes" },
+        "durationSeconds": { "type": "integer", "description": "Durasi sesi dalam detik" },
+        "avgSecondsPerItem": { "type": "integer", "description": "Rata-rata kecepatan jawab per butir" },
+        "weaknessSummary": { "type": "string", "description": "Ringkasan titik lemah terdeteksi" },
+        "aiFeedback": { "type": "string", "description": "Umpan balik dan koreksi AI Gemini" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Waktu dibuat (serverTimestamp)" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Waktu diperbarui (serverTimestamp)" }
+      },
+      "required": [
+        "userId", "sessionType", "title", "twkScore", "tiuScore", "tkpScore",
+        "totalScore", "passedGate", "durationSeconds", "avgSecondsPerItem",
+        "weaknessSummary", "aiFeedback", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserStudyProfile" },
+      "description": "Dokumen profil pelamar, status kelayakan 2026, dan konfigurasi jadwal per pengguna."
+    },
+    "/users/{userId}/spacedCards/{cardId}": {
+      "schema": { "$ref": "#/entities/SpacedCardProgress" },
+      "description": "Subkoleksi kartu konsep spaced repetition per pengguna."
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySessionRecord" },
+      "description": "Subkoleksi riwayat tryout CAT, diagnostik 2026, dan sesi Teach-Back AI per pengguna."
+    }
+  }
+}

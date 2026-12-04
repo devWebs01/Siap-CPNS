@@ -1,0 +1,758 @@
+package com.example.ui.screens
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.credentials.CredentialManager
+import com.example.auth.signOutUser
+import com.example.engine.CheckSeverity
+import com.example.engine.CompetitionLevel
+import com.example.engine.Cpns2026Catalog
+import com.example.model.AccreditationLevel
+import com.example.model.EducationLevel
+import com.example.model.EmploymentStatus
+import com.example.model.MajorGroup
+import com.example.model.ScheduleMode
+import com.example.model.SelectionPathway
+import com.example.model.UserStudyProfile
+import com.example.notifications.StudyReminderScheduler
+import com.example.ui.AiStreamState
+import com.example.ui.DashboardDerivedState
+import com.example.ui.components.EditorialCard
+import com.example.ui.components.IconBadgeSquare
+import com.example.ui.components.StatusBadgePill
+import com.example.ui.theme.SoftSlateSurface
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ProfileAndEligibilityScreen(
+    state: DashboardDerivedState,
+    formationAdviceAiState: AiStreamState,
+    onRequestFormationAdvice: (String) -> Unit,
+    onOpenWizard: () -> Unit,
+    onSaveProfile: (UserStudyProfile) -> Unit,
+    onSignedOut: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val credentialManager = remember(context) { CredentialManager.create(context) }
+
+    val p = state.profile
+    var displayName by remember(p) { mutableStateOf(p.displayName) }
+    var education by remember(p) { mutableStateOf(p.educationLevelEnum()) }
+    var majorGroup by remember(p) { mutableStateOf(p.majorGroupEnum()) }
+    var studyProgram by remember(p) { mutableStateOf(p.studyProgram) }
+    var gpaText by remember(p) { mutableStateOf(p.gpa.toString()) }
+    var gradYearText by remember(p) { mutableStateOf(p.graduationYear.toString()) }
+    var accreditation by remember(p) { mutableStateOf(p.accreditationEnum()) }
+    var birthYearText by remember(p) { mutableStateOf(p.birthYear.toString()) }
+    var empStatus by remember(p) { mutableStateOf(p.employmentStatusEnum()) }
+    var targetInstId by remember(p) { mutableStateOf(p.targetInstitutionId) }
+    var pathway by remember(p) { mutableStateOf(p.pathwayEnum()) }
+    var toeflText by remember(p) { mutableStateOf(p.toeflScore.toString()) }
+    var heightText by remember(p) { mutableStateOf(p.heightCm.toString()) }
+    var skd2024Eligible by remember(p) { mutableStateOf(p.skd2024Eligible) }
+    var skd2024ScoreText by remember(p) { mutableStateOf(p.skd2024Score.toString()) }
+    var readyFor5YearBond by remember(p) { mutableStateOf(p.readyFor5YearBond) }
+    var domicileCity by remember(p) { mutableStateOf(p.domicileCity) }
+    var scheduleMode by remember(p) { mutableStateOf(p.scheduleModeEnum()) }
+    var dailyCapText by remember(p) { mutableStateOf(p.dailyStudyCapMinutes.toString()) }
+    var reminderHourText by remember(p) { mutableStateOf(p.reminderHour.toString()) }
+    var microPerDay by remember(p) { mutableStateOf(p.microRetrievalPerDay.toInt()) }
+    var notifFeedback by remember { mutableStateOf<String?>(null) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { granted ->
+            val hour = reminderHourText.toIntOrNull()?.coerceIn(0, 23) ?: 19
+            if (granted) {
+                StudyReminderScheduler.scheduleReminders(context, hour, p.reminderMinute.toInt(), microPerDay)
+                notifFeedback = "Pengingat terjadwal ($hour:${p.reminderMinute.toString().padStart(2, '0')}) & $microPerDay soal acak/hari diaktifkan."
+            } else {
+                notifFeedback = "Izin notifikasi ditolak; latihan tetap dapat diakses manual lewat Dasbor."
+            }
+        }
+    )
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 720.dp),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            // 1. Live Eligibility Report Summary
+            item {
+                val report = state.eligibility
+                EditorialCard(
+                    borderColor = if (report.overallEligible) {
+                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
+                    } else {
+                        MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+                    },
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            IconBadgeSquare(
+                                icon = Icons.Filled.VerifiedUser,
+                                tint = if (report.overallEligible) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                                containerColor = if (report.overallEligible) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer,
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = report.institution.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        StatusBadgePill(
+                            text = if (report.overallEligible) "LAYAK" else "KENDALA",
+                            containerColor = if (report.overallEligible) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer,
+                            contentColor = if (report.overallEligible) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    }
+                    report.findings.forEach { finding ->
+                        val icon = when (finding.severity) {
+                            CheckSeverity.PASS -> Icons.Filled.CheckCircle
+                            CheckSeverity.WARNING -> Icons.Filled.Warning
+                            CheckSeverity.BLOCKER -> Icons.Filled.Error
+                        }
+                        val tint = when (finding.severity) {
+                            CheckSeverity.PASS -> MaterialTheme.colorScheme.tertiary
+                            CheckSeverity.WARNING -> MaterialTheme.colorScheme.secondary
+                            CheckSeverity.BLOCKER -> MaterialTheme.colorScheme.error
+                        }
+                        Row(verticalAlignment = Alignment.Top) {
+                            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp).padding(top = 2.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text(finding.title, style = MaterialTheme.typography.titleSmall)
+                                Text(finding.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+
+                    Surface(
+                        color = SoftSlateSurface,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = "Kalkulator Skor SKD 2024 vs Tes 2026: ${report.skd2024Decision.recommendationTitle}",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = report.skd2024Decision.recommendationBody,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = onOpenWizard,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("reopen_wizard_button"),
+                    ) {
+                        Text("Buka Wizard Pengaturan Profil 4 Langkah")
+                    }
+                }
+            }
+
+            // 1B. Rekomendasi Formasi Cocok & Minim Pesaing (2026)
+            item {
+                val recs = state.eligibility.recommendations
+                EditorialCard(elevation = 1.dp) {
+                    Text(
+                        text = "Rekomendasi Formasi Cocok & Minim Pesaing",
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    Text(
+                        text = "Disusun dari kecocokan jenjang, usia, IPK, TOEFL, fisik, besaran kuota 2026, serta filter syarat yang memangkas jumlah pesaing.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    recs.forEach { rec ->
+                        val isSelectedTarget = targetInstId == rec.institution.id
+                        val badgeBg = when (rec.competitionLevel) {
+                            CompetitionLevel.MINIM_PESAING -> MaterialTheme.colorScheme.tertiaryContainer
+                            CompetitionLevel.SEDANG -> MaterialTheme.colorScheme.secondaryContainer
+                            CompetitionLevel.KETAT -> MaterialTheme.colorScheme.errorContainer
+                        }
+                        val badgeFg = when (rec.competitionLevel) {
+                            CompetitionLevel.MINIM_PESAING -> MaterialTheme.colorScheme.onTertiaryContainer
+                            CompetitionLevel.SEDANG -> MaterialTheme.colorScheme.onSecondaryContainer
+                            CompetitionLevel.KETAT -> MaterialTheme.colorScheme.onErrorContainer
+                        }
+                        Surface(
+                            color = if (isSelectedTarget) {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
+                            } else {
+                                SoftSlateSurface
+                            },
+                            border = BorderStroke(
+                                width = if (isSelectedTarget) 1.5.dp else 1.dp,
+                                color = if (isSelectedTarget) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                            ),
+                            shape = RoundedCornerShape(14.dp),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = rec.institution.name,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    StatusBadgePill(
+                                        text = "${rec.competitionLevel.label} • ${rec.fitScore}%",
+                                        containerColor = badgeBg,
+                                        contentColor = badgeFg,
+                                    )
+                                }
+                                Text(
+                                    text = "Jabatan Disarankan: ${rec.suggestedRoleHint} (Kuota: ${rec.institution.quota2026})",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                rec.lowCompetitionReasons.forEach { reason ->
+                                    Text(
+                                        text = "• $reason",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                                if (rec.cautionNote != null) {
+                                    Text(
+                                        text = "Catatan Syarat: ${rec.cautionNote}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Kisaran Gaji: ${rec.institution.salaryRangeLabel}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    OutlinedButton(
+                                        onClick = {
+                                            targetInstId = rec.institution.id
+                                            onSaveProfile(
+                                                p.copy(
+                                                    targetInstitutionId = rec.institution.id,
+                                                    onboardingDone = true,
+                                                )
+                                            )
+                                        },
+                                        enabled = !isSelectedTarget,
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .testTag("select_rec_${rec.institution.id}"),
+                                    ) {
+                                        Text(if (isSelectedTarget) "Target Aktif" else "Pilih Target")
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    val summaryForAi = recs.joinToString(" | ") {
+                        "${it.institution.name} (kuota ${it.institution.quota2026}, ${it.competitionLevel.label}, cocok ${it.fitScore}%): ${it.suggestedRoleHint}"
+                    }
+                    Button(
+                        onClick = { onRequestFormationAdvice(summaryForAi) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("request_formation_ai_button"),
+                    ) {
+                        Text("Analisis Jabatan Sepi Peminat (AI Gemini)")
+                    }
+                    AiResponseBox(state = formationAdviceAiState)
+                }
+            }
+
+            // 2. Profile & Eligibility Scanner Form
+            item {
+                EditorialCard(elevation = 1.dp) {
+                    Text(
+                        text = "Pemindai Profil & Kelayakan Formasi 2026",
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+
+                    OutlinedTextField(
+                        value = displayName,
+                        onValueChange = { displayName = it },
+                        label = { Text("Nama Lengkap") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    Text("Jenjang Pendidikan:", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        EducationLevel.entries.forEach { lvl ->
+                            FilterChip(
+                                selected = education == lvl,
+                                onClick = { education = lvl },
+                                label = { Text(lvl.name.replace("_", "-")) },
+                            )
+                        }
+                    }
+
+                    Text("Rumpun Jurusan (Penyeimbang Materi):", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MajorGroup.entries.forEach { grp ->
+                            FilterChip(
+                                selected = majorGroup == grp,
+                                onClick = { majorGroup = grp },
+                                label = { Text(grp.label.substringBefore(",")) },
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = studyProgram,
+                        onValueChange = { studyProgram = it },
+                        label = { Text("Program Studi Persis di Transkrip") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = gpaText,
+                            onValueChange = { gpaText = it },
+                            label = { Text("IPK (0–4.0)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = gradYearText,
+                            onValueChange = { gradYearText = it },
+                            label = { Text("Thn Lulus") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = birthYearText,
+                            onValueChange = { birthYearText = it },
+                            label = { Text("Thn Lahir") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    Text("Akreditasi pada Tanggal Kelulusan:", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        AccreditationLevel.entries.forEach { acc ->
+                            FilterChip(
+                                selected = accreditation == acc,
+                                onClick = { accreditation = acc },
+                                label = { Text(acc.label) },
+                            )
+                        }
+                    }
+
+                    Text("Target Instansi Pusat (24 Instansi 2026):", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Cpns2026Catalog.institutions.forEach { inst ->
+                            FilterChip(
+                                selected = targetInstId == inst.id,
+                                onClick = { targetInstId = inst.id },
+                                label = { Text("${inst.name.substringBefore(" (")} (${inst.quota2026})") },
+                            )
+                        }
+                    }
+
+                    Text("Jalur Kebutuhan:", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SelectionPathway.entries.forEach { pw ->
+                            FilterChip(
+                                selected = pathway == pw,
+                                onClick = { pathway = pw },
+                                label = { Text(pw.label) },
+                            )
+                        }
+                    }
+
+                    Text("Status Kepegawaian:", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        EmploymentStatus.entries.forEach { es ->
+                            FilterChip(
+                                selected = empStatus == es,
+                                onClick = { empStatus = es },
+                                label = { Text(es.label.substringBefore(" (")) },
+                            )
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = toeflText,
+                            onValueChange = { toeflText = it },
+                            label = { Text("Skor TOEFL (0=Belum)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = heightText,
+                            onValueChange = { heightText = it },
+                            label = { Text("Tinggi (cm)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = domicileCity,
+                        onValueChange = { domicileCity = it },
+                        label = { Text("Kota Domisili (Pemetaan 143 Titik CAT)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "Siap tidak pindah minimal 5 tahun (Pasal 55)",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = readyFor5YearBond,
+                            onCheckedChange = { readyFor5YearBond = it },
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(
+                            checked = skd2024Eligible,
+                            onCheckedChange = { skd2024Eligible = it },
+                        )
+                        Text("Punya Skor SKD 2024 Memenuhi PG", style = MaterialTheme.typography.bodySmall)
+                    }
+
+                    if (skd2024Eligible) {
+                        OutlinedTextField(
+                            value = skd2024ScoreText,
+                            onValueChange = { skd2024ScoreText = it },
+                            label = { Text("Skor Total SKD 2024 (0–550)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+
+                    Text("Kalender & Batas Belajar Efektif:", style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ScheduleMode.entries.forEach { sm ->
+                            FilterChip(
+                                selected = scheduleMode == sm,
+                                onClick = { scheduleMode = sm },
+                                label = { Text(sm.label) },
+                            )
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = dailyCapText,
+                            onValueChange = { dailyCapText = it },
+                            label = { Text("Batas Mnt/Hari (60–180)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = reminderHourText,
+                            onValueChange = { reminderHourText = it },
+                            label = { Text("Jam Pengingat (0–23)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    Text("Frekuensi Notifikasi Micro-Retrieval Acak/Hari: $microPerDay x", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(1, 2, 3).forEach { freq ->
+                            FilterChip(
+                                selected = microPerDay == freq,
+                                onClick = { microPerDay = freq },
+                                label = { Text("$freq x/hari") },
+                            )
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val updated = p.copy(
+                                    displayName = displayName.ifBlank { "Peserta CPNS" },
+                                    educationLevel = education.name,
+                                    majorGroup = majorGroup.name,
+                                    studyProgram = studyProgram,
+                                    gpa = (gpaText.toDoubleOrNull() ?: 3.2).coerceIn(0.0, 4.0),
+                                    graduationYear = (gradYearText.toLongOrNull() ?: 2024L).coerceIn(1990L, 2030L),
+                                    accreditationAtGrad = accreditation.name,
+                                    birthYear = (birthYearText.toLongOrNull() ?: 2000L).coerceIn(1980L, 2012L),
+                                    employmentStatus = empStatus.name,
+                                    targetInstitutionId = targetInstId,
+                                    pathway = pathway.name,
+                                    toeflScore = (toeflText.toLongOrNull() ?: 0L).coerceIn(0L, 677L),
+                                    heightCm = (heightText.toLongOrNull() ?: 165L).coerceIn(0L, 230L),
+                                    skd2024Eligible = skd2024Eligible,
+                                    skd2024Score = (skd2024ScoreText.toLongOrNull() ?: 0L).coerceIn(0L, 550L),
+                                    readyFor5YearBond = readyFor5YearBond,
+                                    domicileCity = domicileCity,
+                                    scheduleMode = scheduleMode.name,
+                                    dailyStudyCapMinutes = (dailyCapText.toLongOrNull() ?: 90L).coerceIn(30L, 240L),
+                                    reminderHour = (reminderHourText.toLongOrNull() ?: 19L).coerceIn(0L, 23L),
+                                    microRetrievalPerDay = microPerDay.toLong(),
+                                    onboardingDone = true,
+                                )
+                                onSaveProfile(updated)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("save_profile_button"),
+                        ) {
+                            Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Simpan Profil")
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                val hour = reminderHourText.toIntOrNull()?.coerceIn(0, 23) ?: 19
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    StudyReminderScheduler.scheduleReminders(context, hour, p.reminderMinute.toInt(), microPerDay)
+                                    notifFeedback = "Pengingat harian ($hour:${p.reminderMinute.toString().padStart(2, '0')}) & $microPerDay soal acak aktif."
+                                }
+                            },
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("enable_notifications_button"),
+                        ) {
+                            Icon(Icons.Filled.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Notif")
+                        }
+                    }
+
+                    if (notifFeedback != null) {
+                        Text(
+                            text = notifFeedback!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
+                }
+            }
+
+            // 3. Checklist Penyederhanaan Berkas 2026
+            item {
+                EditorialCard {
+                    Text(
+                        text = "Checklist Penyederhanaan Berkas CPNS 2026",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Cpns2026Catalog.documentChecklist2026.forEach { tip ->
+                        Text("• $tip", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+
+            // 4. Timeline Resmi CPNS 2026-2027
+            item {
+                Text(
+                    text = "Jadwal Resmi CPNS 2026 (Surat BKN 7758/2026)",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+
+            items(Cpns2026Catalog.officialTimeline) { phase ->
+                EditorialCard(
+                    borderColor = if (phase.isUrgentNow) {
+                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f)
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                    },
+                    contentPadding = 14.dp,
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(phase.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        StatusBadgePill(
+                            text = phase.dateRange,
+                            containerColor = if (phase.isUrgentNow) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = if (phase.isUrgentNow) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                    Text(phase.actionTip, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            // 5. Ringkasan Standar Bukti & Tingkat Keyakinan
+            item {
+                Text(
+                    text = "Ringkasan Standar Bukti & Tingkat Keyakinan (Per 4 Des 2026)",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+
+            items(Cpns2026Catalog.evidenceStandards2026) { ev ->
+                val isHighConfidence = ev.confidence.startsWith("Tinggi")
+                EditorialCard(contentPadding = 14.dp) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = ev.group,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        StatusBadgePill(
+                            text = ev.confidence,
+                            containerColor = if (isHighConfidence) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = if (isHighConfidence) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                    Text(
+                        text = "Sumber: ${ev.sourceAndYear}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = ev.caveat,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            // 6. Sign Out
+            item {
+                OutlinedButton(
+                    onClick = {
+                        signOutUser(credentialManager, scope, onSignOutComplete = onSignedOut)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("sign_out_button"),
+                ) {
+                    Icon(Icons.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Keluar dari Akun Google")
+                }
+            }
+        }
+    }
+}
