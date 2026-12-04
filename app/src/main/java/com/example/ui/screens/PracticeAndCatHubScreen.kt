@@ -42,7 +42,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Icon
+import com.example.ui.AppWindowSize
+import com.example.ui.ResponsiveTokens
+import com.example.ui.rememberAppWindowSize
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -124,6 +128,15 @@ fun PracticeAndCatHubScreen(
         selectedSubtestFilter == null || it.subtestEnum() == selectedSubtestFilter
     }
 
+    val windowSize = rememberAppWindowSize()
+    val isCompactSmall = windowSize == AppWindowSize.CompactSmall
+    val isExpanded = windowSize == AppWindowSize.Expanded
+    val horizontalMargin = ResponsiveTokens.horizontalScreenMargin(windowSize)
+
+    val catSegmentLabel = if (isCompactSmall) "CAT" else "Simulasi CAT"
+    val deckSegmentLabel = if (isCompactSmall) "Dek (${state.allCards.size})" else "Dek Spaced (${state.allCards.size})"
+    val skbSegmentLabel = if (isCompactSmall) "SKB 60%" else "SKB (60%)"
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -133,8 +146,8 @@ fun PracticeAndCatHubScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 720.dp),
-            contentPadding = PaddingValues(16.dp),
+                .widthIn(max = 760.dp),
+            contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // Segmented Button Row (Simulasi CAT | Dek Spaced | SKB)
@@ -145,21 +158,21 @@ fun PracticeAndCatHubScreen(
                         onClick = { selectedSegmentIndex = 0 },
                         shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
                     ) {
-                        Text("Simulasi CAT", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text(catSegmentLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                     SegmentedButton(
                         selected = selectedSegmentIndex == 1,
                         onClick = { selectedSegmentIndex = 1 },
                         shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
                     ) {
-                        Text("Dek (${state.allCards.size})", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text(deckSegmentLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                     SegmentedButton(
                         selected = selectedSegmentIndex == 2,
                         onClick = { selectedSegmentIndex = 2 },
                         shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
                     ) {
-                        Text("SKB (60%)", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text(skbSegmentLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -339,43 +352,48 @@ fun PracticeAndCatHubScreen(
                             shape = RoundedCornerShape(16.dp),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         ) {
-                            Column {
-                                filteredCards.forEachIndexed { idx, card ->
-                                    val today = SpacedRepetitionEngine.currentEpochDay()
-                                    val daysUntil = (card.nextDueEpochDay - today).coerceAtLeast(0L)
-                                    val isDue = card.nextDueEpochDay <= today
-
-                                    ListItem(
-                                        headlineContent = {
-                                            Text(card.conceptTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        },
-                                        overlineContent = {
-                                            Text(card.categoryLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        },
-                                        supportingContent = {
-                                            Text("Tahap ${card.stageIndex + 1} • ${if (isDue) "Jatuh Tempo" else "H+$daysUntil"} • Akurasi ${card.lastAccuracyPct}%", style = MaterialTheme.typography.bodySmall)
-                                        },
-                                        trailingContent = {
-                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                FilledTonalButton(
-                                                    onClick = { onPracticeTopic(card.topicId) },
-                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                                    modifier = Modifier.height(36.dp),
-                                                ) {
-                                                    Text("Latih", maxLines = 1, softWrap = false)
-                                                }
-                                                IconButton(
-                                                    onClick = { onGenerateTransferQuestion(card) },
-                                                    modifier = Modifier.size(36.dp),
-                                                ) {
-                                                    Icon(Icons.Filled.AutoAwesome, contentDescription = "AI", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                                                }
+                            if (isExpanded && filteredCards.size > 2) {
+                                val half = (filteredCards.size + 1) / 2
+                                val col1 = filteredCards.take(half)
+                                val col2 = filteredCards.drop(half)
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        col1.forEachIndexed { idx, card ->
+                                            SpacedCardListItem(
+                                                card = card,
+                                                onPracticeTopic = onPracticeTopic,
+                                                onGenerateTransferQuestion = onGenerateTransferQuestion,
+                                            )
+                                            if (idx < col1.lastIndex) {
+                                                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
                                             }
-                                        },
-                                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                                    )
-                                    if (idx < filteredCards.lastIndex) {
-                                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                                        }
+                                    }
+                                    VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        col2.forEachIndexed { idx, card ->
+                                            SpacedCardListItem(
+                                                card = card,
+                                                onPracticeTopic = onPracticeTopic,
+                                                onGenerateTransferQuestion = onGenerateTransferQuestion,
+                                            )
+                                            if (idx < col2.lastIndex) {
+                                                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                Column {
+                                    filteredCards.forEachIndexed { idx, card ->
+                                        SpacedCardListItem(
+                                            card = card,
+                                            onPracticeTopic = onPracticeTopic,
+                                            onGenerateTransferQuestion = onGenerateTransferQuestion,
+                                        )
+                                        if (idx < filteredCards.lastIndex) {
+                                            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                                        }
                                     }
                                 }
                             }
@@ -537,6 +555,72 @@ fun PracticeAndCatHubScreen(
             },
         )
     }
+}
+
+@Composable
+private fun SpacedCardListItem(
+    card: SpacedCardProgress,
+    onPracticeTopic: (String) -> Unit,
+    onGenerateTransferQuestion: (SpacedCardProgress) -> Unit,
+) {
+    val today = SpacedRepetitionEngine.currentEpochDay()
+    val daysUntil = (card.nextDueEpochDay - today).coerceAtLeast(0L)
+    val isDue = card.nextDueEpochDay <= today
+
+    ListItem(
+        headlineContent = {
+            Text(
+                card.conceptTitle,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        overlineContent = {
+            Text(
+                card.categoryLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = {
+            Text(
+                "Tahap ${card.stageIndex + 1} • ${if (isDue) "Jatuh Tempo" else "H+$daysUntil"} • Akurasi ${card.lastAccuracyPct}%",
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        trailingContent = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = { onPracticeTopic(card.topicId) },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.height(36.dp),
+                ) {
+                    Text("Latih", maxLines = 1, softWrap = false)
+                }
+                IconButton(
+                    onClick = { onGenerateTransferQuestion(card) },
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Icon(
+                        Icons.Filled.AutoAwesome,
+                        contentDescription = "AI",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+    )
 }
 
 @Preview(name = "1. Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)

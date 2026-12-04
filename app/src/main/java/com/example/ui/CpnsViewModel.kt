@@ -295,6 +295,36 @@ class CpnsViewModel(
                 _statusBanner.value = err.localizedMessage ?: "Gagal menyiapkan data awal."
             }
         }
+        viewModelScope.launch {
+            profileState.collect { uiState ->
+                if (uiState is FirestoreUiState.Success) {
+                    val p = uiState.data
+                    val manualKey = if (p.aiTokenProviderMode == "MANUAL_KEY") {
+                        p.customGeminiApiKey.trim().takeIf { it.isNotEmpty() }
+                    } else {
+                        null
+                    }
+                    aiService.setCustomApiKey(manualKey)
+                }
+            }
+        }
+    }
+
+    fun setCustomGeminiApiKey(key: String, mode: String) {
+        val current = (profileState.value as? FirestoreUiState.Success)?.data ?: return
+        viewModelScope.launch {
+            val updated = current.copy(
+                customGeminiApiKey = key.trim(),
+                aiTokenProviderMode = mode.trim(),
+            )
+            repository.saveProfile(updated)
+            aiService.setCustomApiKey(if (mode == "MANUAL_KEY") key.trim().ifEmpty { null } else null)
+            _statusBanner.value = if (mode == "MANUAL_KEY" && key.isNotBlank()) {
+                "Kunci Gemini API Pribadi aktif: kuota token memakai akun Google AI Studio Anda."
+            } else {
+                "Mode Akun Google aktif: kuota AI memakai akun Google login Anda."
+            }
+        }
     }
 
     fun clearBanner() {

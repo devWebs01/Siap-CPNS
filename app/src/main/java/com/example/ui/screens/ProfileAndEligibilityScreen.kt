@@ -27,23 +27,31 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
@@ -123,6 +132,12 @@ fun ProfileAndEligibilityScreen(
     var reminderHourText by remember(p) { mutableStateOf(p.reminderHour.toString()) }
     var microPerDay by remember(p) { mutableStateOf(p.microRetrievalPerDay.toInt()) }
     var notifFeedback by remember { mutableStateOf<String?>(null) }
+    var customApiKeyInput by remember(p) { mutableStateOf(p.customGeminiApiKey) }
+    var aiTokenMode by remember(p) { mutableStateOf(if (p.aiTokenProviderMode.isBlank()) "AUTO" else p.aiTokenProviderMode) }
+    var showApiKey by remember { mutableStateOf(false) }
+    val isGoogleUser = remember {
+        Firebase.auth.currentUser?.providerData?.any { it.providerId == "google.com" } == true
+    }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -635,6 +650,8 @@ fun ProfileAndEligibilityScreen(
                                     dailyStudyCapMinutes = (dailyCapText.toLongOrNull() ?: 90L).coerceIn(30L, 240L),
                                     reminderHour = (reminderHourText.toLongOrNull() ?: 19L).coerceIn(0L, 23L),
                                     microRetrievalPerDay = microPerDay.toLong(),
+                                    customGeminiApiKey = customApiKeyInput.trim(),
+                                    aiTokenProviderMode = aiTokenMode.trim(),
                                     onboardingDone = true,
                                 )
                                 onSaveProfile(updated)
@@ -674,6 +691,110 @@ fun ProfileAndEligibilityScreen(
                             text = notifFeedback!!,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
+                }
+            }
+
+            // 3. Sumber Kuota & Kunci Token AI Google (BYOK)
+            item {
+                EditorialCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            IconBadgeSquare(
+                                icon = Icons.Filled.AutoAwesome,
+                                tint = MaterialTheme.colorScheme.primary,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                size = 32.dp,
+                            )
+                            Text(
+                                text = "Kuota & Token AI Google",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        StatusBadgePill(
+                            text = if (aiTokenMode == "MANUAL_KEY" && customApiKeyInput.isNotBlank()) {
+                                "Kunci Manual Aktif"
+                            } else if (isGoogleUser) {
+                                "Akun Google Otomatis"
+                            } else {
+                                "Perlu Kunci Manual"
+                            },
+                            containerColor = if (aiTokenMode == "MANUAL_KEY" && customApiKeyInput.isNotBlank()) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else if (isGoogleUser) {
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            },
+                            contentColor = if (aiTokenMode == "MANUAL_KEY" && customApiKeyInput.isNotBlank()) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else if (isGoogleUser) {
+                                MaterialTheme.colorScheme.onTertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            },
+                        )
+                    }
+
+                    Text(
+                        text = if (isGoogleUser) {
+                            "Saat login dengan akun Google, aplikasi menggunakan kuota AI dari akun Google Anda sendiri. Jika menggunakan email biasa, Anda perlu menambahkan Kunci API Gemini pribadi agar tidak menghabiskan kuota token aplikasi."
+                        } else {
+                            "Anda saat ini login dengan email biasa. Silakan masukkan Kunci API Gemini gratis dari Google AI Studio agar kuota AI terhubung langsung ke akun Anda sendiri."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = aiTokenMode != "MANUAL_KEY",
+                            onClick = {
+                                aiTokenMode = "GOOGLE_ACCOUNT"
+                                onSaveProfile(p.copy(aiTokenProviderMode = "GOOGLE_ACCOUNT"))
+                            },
+                            label = { Text("Akun Google Otomatis", maxLines = 1) },
+                        )
+                        FilterChip(
+                            selected = aiTokenMode == "MANUAL_KEY",
+                            onClick = {
+                                aiTokenMode = "MANUAL_KEY"
+                                onSaveProfile(p.copy(aiTokenProviderMode = "MANUAL_KEY"))
+                            },
+                            label = { Text("Kunci Gemini Manual (BYOK)", maxLines = 1) },
+                        )
+                    }
+
+                    if (aiTokenMode == "MANUAL_KEY" || !isGoogleUser) {
+                        OutlinedTextField(
+                            value = customApiKeyInput,
+                            onValueChange = { customApiKeyInput = it },
+                            label = { Text("Kunci API Gemini Pribadi") },
+                            placeholder = { Text("AIzaSy...") },
+                            visualTransformation = if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                IconButton(onClick = { showApiKey = !showApiKey }) {
+                                    Icon(
+                                        imageVector = if (showApiKey) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                        contentDescription = if (showApiKey) "Sembunyikan" else "Tampilkan",
+                                    )
+                                }
+                            },
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("custom_api_key_input"),
+                        )
+                        Text(
+                            text = "Dapatkan API Key gratis di Google AI Studio (aistudio.google.com). Kunci disimpan secara aman di profil Anda.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -786,5 +907,57 @@ fun ProfileAndEligibilityScreen(
                 }
             }
         }
+    }
+}
+
+@Preview(name = "1. Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "2. Standard Phone 390dp", widthDp = 390, heightDp = 844, showBackground = true)
+@Preview(name = "3. Large Font Accessibility", widthDp = 360, heightDp = 800, fontScale = 1.3f, showBackground = true)
+@Preview(name = "4. Tablet / Foldable 840dp", widthDp = 840, heightDp = 600, showBackground = true)
+@Composable
+private fun ProfileScreenMultiDevicePreview() {
+    com.example.ui.theme.SiapCpnsTheme {
+        ProfileAndEligibilityScreen(
+            state = DashboardDerivedState(
+                profile = UserStudyProfile(displayName = "Budi Santoso", customGeminiApiKey = "AIzaSyFakeKey"),
+                eligibility = com.example.engine.EligibilityReport(
+                    institution = com.example.model.CentralInstitutionSpec(
+                        id = "kemenhut",
+                        name = "Kementerian Kehutanan",
+                        sector = "Pusat",
+                        quota2026 = 18500,
+                        minGpa = 2.75,
+                        minToefl = 0,
+                        toeflNote = "",
+                        acceptsToeflPrediction = true,
+                        maxGeneralAge = 35,
+                        specialAgeNote = "",
+                        minHeightCm = 0,
+                        skbTypeNote = "CAT",
+                        salaryRangeLabel = "Rp 5-8 jt",
+                        supportedLevels = emptyList(),
+                    ),
+                    overallEligible = true,
+                    findings = emptyList(),
+                    recommendations = emptyList(),
+                    curriculumFocusAdvice = "Fokus TWK dan TIU",
+                    skd2024Decision = com.example.engine.Skd2024Decision("", "", true),
+                ),
+                dueCards = emptyList(),
+                allCards = emptyList(),
+                sessions = emptyList(),
+                weaknesses = emptyList(),
+                loadStatus = com.example.engine.CognitiveLoadStatus(0, 90, 0, false, false, 0, "", null),
+            ),
+            selectedPositionId = null,
+            formationAdviceAiState = AiStreamState.Idle,
+            onRequestFormationAdvice = {},
+            onRequestPositionRatioComparison = {},
+            onSelectTargetPosition = {},
+            onOpenFormationMapper = {},
+            onOpenWizard = {},
+            onSaveProfile = {},
+            onSignedOut = {},
+        )
     }
 }

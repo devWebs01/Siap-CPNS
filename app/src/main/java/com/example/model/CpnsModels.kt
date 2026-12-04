@@ -118,9 +118,13 @@ data class UserStudyProfile(
     val reminderHour: Long = 19L,
     val reminderMinute: Long = 30L,
     val microRetrievalPerDay: Long = 2L,
+    val customGeminiApiKey: String = "",
+    val aiTokenProviderMode: String = "AUTO",
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null,
 ) {
+    fun hasCustomGeminiKey(): Boolean = customGeminiApiKey.trim().isNotEmpty()
+    fun isUsingGoogleAccountToken(): Boolean = aiTokenProviderMode != "MANUAL_KEY" || !hasCustomGeminiKey()
     fun educationLevelEnum(): EducationLevel = safeEnumValueOf(educationLevel, EducationLevel.S_1)
     fun majorGroupEnum(): MajorGroup = safeEnumValueOf(majorGroup, MajorGroup.UMUM)
     fun accreditationEnum(): AccreditationLevel = safeEnumValueOf(accreditationAtGrad, AccreditationLevel.UNGGUL_A)
@@ -158,6 +162,8 @@ data class UserStudyProfile(
         "reminderHour" to reminderHour.coerceIn(0L, 23L),
         "reminderMinute" to reminderMinute.coerceIn(0L, 59L),
         "microRetrievalPerDay" to microRetrievalPerDay.coerceIn(0L, 5L),
+        "customGeminiApiKey" to customGeminiApiKey.trim(),
+        "aiTokenProviderMode" to aiTokenProviderMode.trim(),
         "createdAt" to FieldValue.serverTimestamp(),
         "updatedAt" to FieldValue.serverTimestamp(),
     )
@@ -186,6 +192,8 @@ data class UserStudyProfile(
         "reminderHour" to reminderHour.coerceIn(0L, 23L),
         "reminderMinute" to reminderMinute.coerceIn(0L, 59L),
         "microRetrievalPerDay" to microRetrievalPerDay.coerceIn(0L, 5L),
+        "customGeminiApiKey" to customGeminiApiKey.trim(),
+        "aiTokenProviderMode" to aiTokenProviderMode.trim(),
         "updatedAt" to FieldValue.serverTimestamp(),
     )
 }

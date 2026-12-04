@@ -17,12 +17,18 @@ import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 
@@ -46,15 +52,25 @@ private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
 
 class CpnsAiCoachService {
 
+    @Volatile
+    var activeCustomApiKey: String? = null
+        private set
+
+    fun setCustomApiKey(key: String?) {
+        activeCustomApiKey = key?.trim()?.takeIf { it.isNotEmpty() }
+        Log.i(TAG, "Mode AI Token: ${if (activeCustomApiKey != null) "Kunci Gemini API Pribadi Aktif (BYOK)" else "Akun Google Firebase AI Aktif"}")
+    }
+
+    private val coachSystemInstructionText =
+        "Anda adalah Pelatih AI CPNS 2026 profesional yang menguasai regulasi PermenPANRB Nomor 18 Tahun 2026 " +
+            "dan KepmenPANRB Nomor 674 Tahun 2026. Selalu gunakan bahasa Indonesia yang ringkas, terstruktur, " +
+            "tegas pada penalaran logis, dan tidak memuji berlebihan. Prioritaskan materi resmi 2026 " +
+            "(Penalaran Induktif, Perbandingan 2-3 Data, Penalaran Matriks 3x3, Empat Konsensus Kebangsaan, " +
+            "Bahasa Indonesia evaluatif, Adaptasi TIK beretika) serta tolak materi usang (Sinonim, Antonim, " +
+            "Analogi Kata, Ketidaksamaan Gambar)."
+
     private val coachSystemInstruction = content {
-        text(
-            "Anda adalah Pelatih AI CPNS 2026 profesional yang menguasai regulasi PermenPANRB Nomor 18 Tahun 2026 " +
-                "dan KepmenPANRB Nomor 674 Tahun 2026. Selalu gunakan bahasa Indonesia yang ringkas, terstruktur, " +
-                "tegas pada penalaran logis, dan tidak memuji berlebihan. Prioritaskan materi resmi 2026 " +
-                "(Penalaran Induktif, Perbandingan 2-3 Data, Penalaran Matriks 3x3, Empat Konsensus Kebangsaan, " +
-                "Bahasa Indonesia evaluatif, Adaptasi TIK beretika) serta tolak materi usang (Sinonim, Antonim, " +
-                "Analogi Kata, Ketidaksamaan Gambar)."
-        )
+        text(coachSystemInstructionText)
     }
 
     private fun createGeneralModel(modelName: String, level: ThinkingLevel): GenerativeModel =
@@ -114,6 +130,132 @@ class CpnsAiCoachService {
         )
     }
 
+    private suspend fun callGeminiDirect(
+        apiKey: String,
+        modelName: String = "gemini-2.0-flash",
+        prompt: String,
+        systemInstruction: String? = coachSystemInstructionText,
+        responseJsonSchema: Boolean = false,
+        imageBitmap: Bitmap? = null,
+    ): String = withContext(Dispatchers.IO) {
+        val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey"
+        val url = URL(endpoint)
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = 25_000
+            readTimeout = 35_000
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+        }
+        val partsArray = org.json.JSONArray()
+        if (imageBitmap != null) {
+            val baos = ByteArrayOutputStream()
+            imageBitmap.compress(Bitmap.CompressFormat.JPEG, 85, baos)
+            val base64 = android.util.Base64.encodeToString(baos.toByteArray(), android.util.Base64.NO_WRAP)
+            val inlineData = JSONObject().apply {
+                put("mimeType", "image/jpeg")
+                put("data", base64)
+            }
+            partsArray.put(JSONObject().apply { put("inlineData", inlineData) })
+        }
+        partsArray.put(JSONObject().apply { put("text", prompt) })
+
+        val payload = JSONObject().apply {
+            val contents = org.json.JSONArray().apply {
+                put(JSONObject().apply {
+                    put("role", "user")
+                    put("parts", partsArray)
+                })
+            }
+            put("contents", contents)
+            if (systemInstruction != null) {
+                put("systemInstruction", JSONObject().apply {
+                    put("parts", org.json.JSONArray().apply {
+                        put(JSONObject().apply { put("text", systemInstruction) })
+                    })
+                })
+            }
+            if (responseJsonSchema) {
+                put("generationConfig", JSONObject().apply {
+                    put("responseMimeType", "application/json")
+                })
+            }
+        }
+        conn.outputStream.use { os ->
+            os.write(payload.toString().toByteArray(Charsets.UTF_8))
+        }
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val responseBody = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+        if (code !in 200..299) {
+            val errorMsg = runCatching {
+                JSONObject(responseBody).getJSONObject("error").getString("message")
+            }.getOrNull() ?: "HTTP $code"
+            throw IllegalStateException("Kunci Gemini API Pribadi Anda mengalami kendala ($code): $errorMsg")
+        }
+        val json = JSONObject(responseBody)
+        val candidates = json.optJSONArray("candidates")
+        if (candidates == null || candidates.length() == 0) {
+            throw IllegalStateException("Model Gemini mengembalikan respons kosong.")
+        }
+        val parts = candidates.getJSONObject(0).getJSONObject("content").optJSONArray("parts")
+        val sb = StringBuilder()
+        if (parts != null) {
+            for (i in 0 until parts.length()) {
+                sb.append(parts.getJSONObject(i).optString("text"))
+            }
+        }
+        sb.toString()
+    }
+
+    private fun executeStream(
+        prompt: String,
+        bitmap: Bitmap? = null,
+    ): Flow<String> = flow {
+        val customKey = activeCustomApiKey
+        if (!customKey.isNullOrBlank()) {
+            val fullText = callGeminiDirect(
+                apiKey = customKey,
+                prompt = prompt,
+                imageBitmap = bitmap,
+            )
+            val tokens = fullText.split(Regex("(?<=\\s)|(?=\\n)"))
+            val acc = StringBuilder()
+            tokens.forEachIndexed { i, t ->
+                acc.append(t)
+                if (i % 2 == 0 || i == tokens.lastIndex) {
+                    emit(acc.toString())
+                    delay(15L)
+                }
+            }
+            return@flow
+        }
+
+        // Firebase AI Logic path (akun Google)
+        val accumulated = StringBuilder()
+        runWithFallback { model ->
+            accumulated.clear()
+            val stream = if (bitmap != null) {
+                model.generateContentStream(content {
+                    image(bitmap)
+                    text(prompt)
+                })
+            } else {
+                model.generateContentStream(prompt)
+            }
+            stream.collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    accumulated.append(delta)
+                    emit(accumulated.toString())
+                }
+            }
+        }
+        if (accumulated.isBlank()) {
+            error("Model AI mengembalikan respons kosong.")
+        }
+    }
+
     private fun isTransientAiFailure(e: Exception): Boolean {
         if (e is RequestTimeoutException || e is QuotaExceededException) return true
         if (e is ServerException) {
@@ -150,7 +292,7 @@ class CpnsAiCoachService {
         profile: UserStudyProfile,
         institutionName: String,
         topicTitle: String,
-    ): Flow<String> = flow {
+    ): Flow<String> {
         val prompt = """
             Buat 1 skenario imajinatif penghubung konsep (elaborative interrogation + concrete example + dual coding) untuk peserta CPNS 2026:
             - Target instansi: $institutionName
@@ -162,27 +304,13 @@ class CpnsAiCoachService {
             2) Pertanyaan Mengapa & Bagaimana untuk dijawab pengguna (2 poin)
             3) Panduan Sketsa/Pemetaan Konsep Singkat (Dual Coding)
         """.trimIndent()
-
-        val accumulated = StringBuilder()
-        runWithFallback { model ->
-            accumulated.clear()
-            model.generateContentStream(prompt).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    accumulated.append(delta)
-                    emit(accumulated.toString())
-                }
-            }
-        }
-        if (accumulated.isBlank()) {
-            error("Model AI mengembalikan respons kosong.")
-        }
+        return executeStream(prompt)
     }
 
     fun streamBridgingEvaluation(
         scenarioText: String,
         userAnswer: String,
-    ): Flow<String> = flow {
+    ): Flow<String> {
         val prompt = """
             Evaluasi jawaban 2–3 kalimat peserta CPNS 2026 terhadap skenario penghubung konsep berikut:
             Skenario:
@@ -196,27 +324,13 @@ class CpnsAiCoachService {
             3) Integrasi Konsep Lintas Topik
             Berikan skor ringkas tiap rubrik dan umpan balik korektif MAKSIMAL 80 KATA saja.
         """.trimIndent()
-
-        val accumulated = StringBuilder()
-        runWithFallback { model ->
-            accumulated.clear()
-            model.generateContentStream(prompt).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    accumulated.append(delta)
-                    emit(accumulated.toString())
-                }
-            }
-        }
-        if (accumulated.isBlank()) {
-            error("Model AI mengembalikan respons kosong.")
-        }
+        return executeStream(prompt)
     }
 
     fun streamWeaknessDiagnosis(
         profile: UserStudyProfile,
         weaknessNotes: String,
-    ): Flow<String> = flow {
+    ): Flow<String> {
         val prompt = """
             Analisis profil dan kelemahan belajar peserta CPNS 2026 ini:
             - Level saat ini: ${profile.skillTierEnum().label}
@@ -225,27 +339,13 @@ class CpnsAiCoachService {
             - Catatan performa: $weaknessNotes
             Berikan rencana intervensi konkret 7 hari ke depan dalam 3 poin padat: (1) Perbaikan subtes/kecepatan prioritas, (2) Cara mengatasi jebakan Kisi-Kisi 2026, (3) Kapan harus mulai fokus ke SKB (60%).
         """.trimIndent()
-
-        val accumulated = StringBuilder()
-        runWithFallback { model ->
-            accumulated.clear()
-            model.generateContentStream(prompt).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    accumulated.append(delta)
-                    emit(accumulated.toString())
-                }
-            }
-        }
-        if (accumulated.isBlank()) {
-            error("Model AI mengembalikan respons kosong.")
-        }
+        return executeStream(prompt)
     }
 
     fun streamFormationMatchAdvice(
         profile: UserStudyProfile,
         topRecommendationsSummary: String,
-    ): Flow<String> = flow {
+    ): Flow<String> {
         val age = 2026 - profile.birthYear
         val prompt = """
             Anda adalah Konselor Strategi Formasi CPNS 2026 (hanya 24 instansi pusat / 154.052 formasi, tanpa Pemda).
@@ -261,28 +361,14 @@ class CpnsAiCoachService {
             2) Jelaskan risiko gugur administrasi (TMS) spesifik dari prodi transkrip & syarat khusus yang wajib dicek ulang di SSCASN sebelum kirim lamaran.
             Catatan jujur: jangan mengarang angka statistik pelamar 2026 yang belum dirilis SSCASN. Maksimal 140 kata, padat & terstruktur.
         """.trimIndent()
-
-        val accumulated = StringBuilder()
-        runWithFallback { model ->
-            accumulated.clear()
-            model.generateContentStream(prompt).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    accumulated.append(delta)
-                    emit(accumulated.toString())
-                }
-            }
-        }
-        if (accumulated.isBlank()) {
-            error("Model AI mengembalikan respons kosong.")
-        }
+        return executeStream(prompt)
     }
 
     fun streamPositionRatioComparison(
         profile: UserStudyProfile,
         positionsSummary: String,
         latestSkdScore: Int?,
-    ): Flow<String> = flow {
+    ): Flow<String> {
         val age = 2026 - profile.birthYear
         val prompt = """
             Anda adalah Analis Strategi Formasi CPNS 2026 berbasis data historis BKN (2021–2024) dan kuota 2026 (24 instansi pusat).
@@ -299,24 +385,10 @@ class CpnsAiCoachService {
             3) Sebutkan 1 jebakan TMS paling fatal yang wajib dicek di SSCASN sebelum mengunci jabatan.
             Jangan mengarang angka pelamar 2026 yang belum dirilis SSCASN; gunakan data rasio historis 2021–2024 yang tersedia.
         """.trimIndent()
-
-        val accumulated = StringBuilder()
-        runWithFallback { model ->
-            accumulated.clear()
-            model.generateContentStream(prompt).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    accumulated.append(delta)
-                    emit(accumulated.toString())
-                }
-            }
-        }
-        if (accumulated.isBlank()) {
-            error("Model AI mengembalikan respons kosong.")
-        }
+        return executeStream(prompt)
     }
 
-    fun streamAuditPastedQuestion(pastedText: String): Flow<String> = flow {
+    fun streamAuditPastedQuestion(pastedText: String): Flow<String> {
         val prompt = """
             Audit soal latihan CPNS berikut terhadap kisi-kisi resmi KepmenPANRB Nomor 674 Tahun 2026:
             "$pastedText"
@@ -326,56 +398,23 @@ class CpnsAiCoachService {
             2) Jelaskan alasan kebijakannya secara singkat.
             3) Jika USANG, berikan 1 contoh transformasi ke pola resmi 2026 (Penalaran Induktif / Matriks / Perbandingan 3 Data / Evaluasi Klaim / TIK Etis). Jika RELEVAN, bedah jebakan pengecohnya.
         """.trimIndent()
-
-        val accumulated = StringBuilder()
-        runWithFallback { model ->
-            accumulated.clear()
-            model.generateContentStream(prompt).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    accumulated.append(delta)
-                    emit(accumulated.toString())
-                }
-            }
-        }
-        if (accumulated.isBlank()) {
-            error("Model AI mengembalikan respons kosong.")
-        }
+        return executeStream(prompt)
     }
 
     fun streamAuditImageQuestion(
         bitmap: Bitmap,
         additionalNote: String = "",
-    ): Flow<String> = flow {
-        val imagePrompt = content {
-            image(bitmap)
-            text(
-                """
-                Anda adalah Auditor Kisi-Kisi CPNS 2026 (KepmenPANRB Nomor 674 Tahun 2026).
-                Baca teks/gambar soal pada foto ini dengan cermat. ${if (additionalNote.isNotBlank()) "Catatan pengguna: $additionalNote" else ""}
-                Tugas Anda:
-                1) Tentukan status di baris pertama persis: [USANG / DIHAPUS] jika soal berupa Sinonim, Antonim, Analogi Kata (A:B=C:D), Ketidaksamaan Gambar, atau hafalan pasal mentah; atau [RELEVAN 2026] jika sesuai pola 2026.
-                2) Jika RELEVAN, jelaskan jawaban terbaik dan bedah 2 jebakan pengecoh terkuat.
-                3) Jika USANG, jelaskan alasan penghapusannya di KepmenPANRB 674/2026 dan berikan versi transformasi pola resmi 2026 (Penalaran Induktif atau Penalaran Matriks 3x3).
-                Maksimal 150 kata, padat & jelas.
-                """.trimIndent()
-            )
-        }
-
-        val accumulated = StringBuilder()
-        runWithFallback { model ->
-            accumulated.clear()
-            model.generateContentStream(imagePrompt).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    accumulated.append(delta)
-                    emit(accumulated.toString())
-                }
-            }
-        }
-        if (accumulated.isBlank()) {
-            error("Model AI gagal membaca gambar soal. Pastikan foto cukup terang.")
-        }
+    ): Flow<String> {
+        val promptText = """
+            Anda adalah Auditor Kisi-Kisi CPNS 2026 (KepmenPANRB Nomor 674 Tahun 2026).
+            Baca teks/gambar soal pada foto ini dengan cermat. ${if (additionalNote.isNotBlank()) "Catatan pengguna: $additionalNote" else ""}
+            Tugas Anda:
+            1) Tentukan status di baris pertama persis: [USANG / DIHAPUS] jika soal berupa Sinonim, Antonim, Analogi Kata (A:B=C:D), Ketidaksamaan Gambar, atau hafalan pasal mentah; atau [RELEVAN 2026] jika sesuai pola 2026.
+            2) Jika RELEVAN, jelaskan jawaban terbaik dan bedah 2 jebakan pengecoh terkuat.
+            3) Jika USANG, jelaskan alasan penghapusannya di KepmenPANRB 674/2026 dan berikan versi transformasi pola resmi 2026 (Penalaran Induktif atau Penalaran Matriks 3x3).
+            Maksimal 150 kata, padat & jelas.
+        """.trimIndent()
+        return executeStream(promptText, bitmap)
     }
 
     suspend fun convertTo2026Question(
@@ -390,24 +429,35 @@ class CpnsAiCoachService {
             - Jika target Penalaran Induktif: sajikan 3 fakta/data terpisah lalu minta generalisasi prinsip paling sah.
             - Jika target Matriks / Perbandingan 3 Data: sajikan relasi kuantitatif P, Q, R atau aturan transformasi baris/kolom 3x3 dalam teks terstruktur.
             - Berikan tepat 5 opsi (A..E), 1 jawaban benar, dan bedah 2 pengecoh terkuat pada pembahasan.
+            Berikan format JSON dengan field: topicLabel, prompt, options (array 5 string), correctIndex (0..4), explanation.
         """.trimIndent()
 
-        val jsonString = runWithFallback(
-            primary = primaryStructuredModel,
-            fallback = fallbackStructuredModel,
-        ) { model ->
-            val buffer = StringBuilder()
-            model.generateContentStream(prompt).collect { chunk ->
-                buffer.append(chunk.text.orEmpty())
+        val customKey = activeCustomApiKey
+        val jsonString = if (!customKey.isNullOrBlank()) {
+            callGeminiDirect(
+                apiKey = customKey,
+                prompt = prompt,
+                responseJsonSchema = true,
+            )
+        } else {
+            runWithFallback(
+                primary = primaryStructuredModel,
+                fallback = fallbackStructuredModel,
+            ) { model ->
+                val buffer = StringBuilder()
+                model.generateContentStream(prompt).collect { chunk ->
+                    buffer.append(chunk.text.orEmpty())
+                }
+                buffer.toString()
             }
-            buffer.toString()
         }
 
         if (jsonString.isBlank()) {
             error("AI tidak mengembalikan soal konversi 2026.")
         }
 
-        val json = JSONObject(jsonString)
+        val cleanJson = jsonString.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+        val json = JSONObject(cleanJson)
         val optionsArr = json.getJSONArray("options")
         val options = (0 until optionsArr.length()).map { optionsArr.getString(it) }
             .take(5)
@@ -469,6 +519,34 @@ class CpnsAiCoachService {
             """.trimIndent()
         }
 
+        val customKey = activeCustomApiKey
+        if (!customKey.isNullOrBlank()) {
+            val historyContext = history.joinToString("\n") { h ->
+                val role = h.role ?: "user"
+                val text = h.parts.filterIsInstance<com.google.firebase.ai.type.TextPart>().joinToString(" ") { it.text }
+                "[$role]: $text"
+            }
+            val compositePrompt = if (historyContext.isNotBlank()) {
+                "Riwayat Teach-Back sebelumnya:\n$historyContext\n\nPenjelasan Terbaru Pengguna:\n$promptToSend"
+            } else {
+                promptToSend
+            }
+            val fullText = callGeminiDirect(
+                apiKey = customKey,
+                prompt = compositePrompt,
+            )
+            val tokens = fullText.split(Regex("(?<=\\s)|(?=\\n)"))
+            val acc = StringBuilder()
+            tokens.forEachIndexed { i, t ->
+                acc.append(t)
+                if (i % 2 == 0 || i == tokens.lastIndex) {
+                    emit(acc.toString())
+                    delay(15L)
+                }
+            }
+            return@flow
+        }
+
         val accumulated = StringBuilder()
         runWithFallback { model ->
             accumulated.clear()
@@ -501,24 +579,35 @@ class CpnsAiCoachService {
             - Jika TIU Numerik, buat Perbandingan 3 Data Kuantitatif P, Q, dan R.
             - Jika TWK, buat studi kasus Empat Konsensus Kebangsaan atau Evaluasi Klaim Bahasa Indonesia.
             - Berikan tepat 5 opsi (A..E) dengan 1 jawaban paling tepat dan pembahasan logika yang jelas.
+            Format JSON dengan field: topicLabel, prompt, options (array 5 string), correctIndex (0..4), explanation.
         """.trimIndent()
 
-        val jsonString = runWithFallback(
-            primary = primaryStructuredModel,
-            fallback = fallbackStructuredModel,
-        ) { model ->
-            val buffer = StringBuilder()
-            model.generateContentStream(prompt).collect { chunk ->
-                buffer.append(chunk.text.orEmpty())
+        val customKey = activeCustomApiKey
+        val jsonString = if (!customKey.isNullOrBlank()) {
+            callGeminiDirect(
+                apiKey = customKey,
+                prompt = prompt,
+                responseJsonSchema = true,
+            )
+        } else {
+            runWithFallback(
+                primary = primaryStructuredModel,
+                fallback = fallbackStructuredModel,
+            ) { model ->
+                val buffer = StringBuilder()
+                model.generateContentStream(prompt).collect { chunk ->
+                    buffer.append(chunk.text.orEmpty())
+                }
+                buffer.toString()
             }
-            buffer.toString()
         }
 
         if (jsonString.isBlank()) {
             error("AI tidak mengembalikan soal terstruktur.")
         }
 
-        val json = JSONObject(jsonString)
+        val cleanJson = jsonString.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+        val json = JSONObject(cleanJson)
         val optionsArr = json.getJSONArray("options")
         val options = (0 until optionsArr.length()).map { optionsArr.getString(it) }
             .take(5)
