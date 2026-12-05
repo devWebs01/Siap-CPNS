@@ -83,7 +83,6 @@ import com.example.ui.components.IconBadgeSquare
 import com.example.ui.components.ScoreTrendChart
 import com.example.ui.components.StatusBadgePill
 import com.example.ui.theme.SiapCpnsTheme
-import com.example.ui.theme.SoftSlateSurface
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -134,7 +133,7 @@ fun PracticeAndCatHubScreen(
     val horizontalMargin = ResponsiveTokens.horizontalScreenMargin(windowSize)
 
     val catSegmentLabel = if (isCompactSmall) "CAT" else "Simulasi CAT"
-    val deckSegmentLabel = if (isCompactSmall) "Dek (${state.allCards.size})" else "Dek Spaced (${state.allCards.size})"
+    val deckSegmentLabel = if (isCompactSmall) "Kartu (${state.allCards.size})" else "Kartu Ulangan (${state.allCards.size})"
     val skbSegmentLabel = if (isCompactSmall) "SKB 60%" else "SKB (60%)"
 
     Box(
@@ -194,7 +193,12 @@ fun PracticeAndCatHubScreen(
                                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
-                                    Text("Simulasi CAT BKN 2026", style = MaterialTheme.typography.titleLarge)
+                                    Text(
+                                        text = "Simulasi CAT BKN 2026",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
                                 FilledTonalButton(
                                     onClick = { showExamSlotModal = true },
@@ -208,7 +212,7 @@ fun PracticeAndCatHubScreen(
                             }
 
                             Text(
-                                text = "Jadwal: $examDateLabel • Sesi $selectedSessionSlot. 110 soal ($durationLabel) dengan navigasi grid 1–110.",
+                                text = "Jadwal $examDateLabel, sesi $selectedSessionSlot. 110 soal ($durationLabel) dengan navigasi grid 1–110.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -267,7 +271,7 @@ fun PracticeAndCatHubScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text("Mode Tapering (H-7 s.d. H-2)", style = MaterialTheme.typography.labelLarge)
+                                    Text("Mode Tapering (H-7 hingga H-2)", style = MaterialTheme.typography.labelLarge)
                                     Switch(checked = taperingMode, onCheckedChange = onToggleTaperingMode, modifier = Modifier.testTag("tapering_switch"))
                                 }
                                 Row(
@@ -275,7 +279,7 @@ fun PracticeAndCatHubScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text("Mode Tenang H-1 & Hari-H", style = MaterialTheme.typography.labelLarge)
+                                    Text("Mode Tenang H-1 dan Hari-H", style = MaterialTheme.typography.labelLarge)
                                     Switch(checked = h1CalmMode, onCheckedChange = onToggleH1CalmMode, modifier = Modifier.testTag("h1_calm_switch"))
                                 }
                             }
@@ -295,7 +299,7 @@ fun PracticeAndCatHubScreen(
                     // 2. DEK SPACED REPETITION (List with ListItem)
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Dek Pengulangan Berjeda Cepeda", style = MaterialTheme.typography.titleLarge)
+                            Text("Dek Pengulangan Berjeda", style = MaterialTheme.typography.titleLarge)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 item {
                                     FilterChip(
@@ -425,7 +429,7 @@ fun PracticeAndCatHubScreen(
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Text(
-                                        text = "Akselerator SKB & Non-CAT",
+                                        text = "Akselerator SKB dan Non-CAT",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                     )
@@ -450,21 +454,21 @@ fun PracticeAndCatHubScreen(
                                     .height(48.dp)
                                     .testTag("start_skb_cat_button"),
                             ) {
-                                Text("Simulasi SKB CAT (Bobot 60% • 90 Mnt)", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                Text("Simulasi SKB CAT, 90 Menit", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
 
                             HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
                             if (inst.minHeightCm > 0) {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("Tracker Kesamaptaan (${inst.name.substringBefore(" (")} • Min ${inst.minHeightCm} cm):", style = MaterialTheme.typography.labelLarge)
+                                    Text("Kesamaptaan ${inst.name.substringBefore(" (")}, tinggi minimal ${inst.minHeightCm} cm", style = MaterialTheme.typography.labelLarge)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Checkbox(checked = physDone1, onCheckedChange = { physDone1 = it })
-                                        Text("Lari 12 menit, push-up, sit-up (3x/minggu)", style = MaterialTheme.typography.bodySmall)
+                                        Text("Lari 12 menit, push-up, sit-up, 3 kali per minggu", style = MaterialTheme.typography.bodySmall)
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Checkbox(checked = physDone2, onCheckedChange = { physDone2 = it })
-                                        Text("Cek BMI ideal (18,5–25) & bebas buta warna", style = MaterialTheme.typography.bodySmall)
+                                        Text("Cek BMI ideal 18,5–25 dan bebas buta warna", style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
                             }
@@ -486,16 +490,16 @@ fun PracticeAndCatHubScreen(
                                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                                             Icon(Icons.Filled.Calculate, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.tertiary)
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("Bonus TPK >= 120 KDKMP", style = MaterialTheme.typography.labelLarge)
+                                            Text("Bonus TPK minimal 120 KDKMP", style = MaterialTheme.typography.labelLarge)
                                         }
                                         StatusBadgePill(
-                                            text = if (kdkmpBonus > 0) "+10% SKB" else "Belum",
+                                            text = if (kdkmpBonus > 0) "Bonus 10%" else "Belum tercapai",
                                             containerColor = if (kdkmpBonus > 0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surface,
                                             contentColor = if (kdkmpBonus > 0) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     Text(
-                                        text = "Nilai TPK: $kdkmpTpkScore • Simulasi SKB: $finalSkbDemo/500",
+                                        text = "Nilai TPK $kdkmpTpkScore, simulasi SKB $finalSkbDemo dari 500",
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                     Slider(
@@ -516,7 +520,7 @@ fun PracticeAndCatHubScreen(
         AlertDialog(
             onDismissRequest = { showExamSlotModal = false },
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Kunci Jadwal & Sesi Ujian SKD Asli") },
+            title = { Text("Kunci Jadwal dan Sesi Ujian SKD") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
@@ -588,7 +592,7 @@ private fun SpacedCardListItem(
         },
         supportingContent = {
             Text(
-                "Tahap ${card.stageIndex + 1} • ${if (isDue) "Jatuh Tempo" else "H+$daysUntil"} • Akurasi ${card.lastAccuracyPct}%",
+                "Tahap ${card.stageIndex + 1}, ${if (isDue) "jatuh tempo" else "H+$daysUntil"}, akurasi ${card.lastAccuracyPct}%",
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -612,7 +616,7 @@ private fun SpacedCardListItem(
                 ) {
                     Icon(
                         Icons.Filled.AutoAwesome,
-                        contentDescription = "AI",
+                        contentDescription = "Buat soal transfer dengan AI",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp),
                     )
@@ -658,7 +662,7 @@ private fun PracticeHubMultiDevicePreview() {
                 ),
                 dueCards = emptyList(),
                 allCards = listOf(
-                    SpacedCardProgress(topicId = "t1", categoryLabel = "TWK", conceptTitle = "Pancasila & UUD 1945", stageIndex = 1, lastAccuracyPct = 80),
+                    SpacedCardProgress(topicId = "t1", categoryLabel = "TWK", conceptTitle = "Pancasila dan UUD 1945", stageIndex = 1, lastAccuracyPct = 80),
                     SpacedCardProgress(topicId = "t2", categoryLabel = "TIU", conceptTitle = "Matriks 3x3 Figural", stageIndex = 0, lastAccuracyPct = 50),
                 ),
                 sessions = emptyList(),

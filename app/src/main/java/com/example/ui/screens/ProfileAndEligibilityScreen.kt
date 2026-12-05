@@ -88,7 +88,6 @@ import com.example.ui.components.EditorialCard
 import com.example.ui.components.IconBadgeSquare
 import com.example.ui.components.StatusBadgePill
 import com.example.ui.theme.CpnsTextStyles
-import com.example.ui.theme.SoftSlateSurface
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -145,7 +144,7 @@ fun ProfileAndEligibilityScreen(
             val hour = reminderHourText.toIntOrNull()?.coerceIn(0, 23) ?: 19
             if (granted) {
                 StudyReminderScheduler.scheduleReminders(context, hour, p.reminderMinute.toInt(), microPerDay)
-                notifFeedback = "Pengingat terjadwal ($hour:${p.reminderMinute.toString().padStart(2, '0')}) & $microPerDay soal acak/hari diaktifkan."
+                notifFeedback = "Pengingat terjadwal pukul $hour:${p.reminderMinute.toString().padStart(2, '0')}. $microPerDay soal acak per hari diaktifkan."
             } else {
                 notifFeedback = "Izin notifikasi ditolak; latihan tetap dapat diakses manual lewat Dasbor."
             }
@@ -222,7 +221,7 @@ fun ProfileAndEligibilityScreen(
                     }
 
                     Surface(
-                        color = SoftSlateSurface,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
@@ -256,7 +255,7 @@ fun ProfileAndEligibilityScreen(
                 val topMapped = state.topLowRatioPositions.take(3)
                 EditorialCard {
                     Text(
-                        text = "Pemetaan Formasi & Rasio Pelamar Historis",
+                        text = "Pemetaan Formasi dan Rasio Pelamar",
                         style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
@@ -285,7 +284,7 @@ fun ProfileAndEligibilityScreen(
                                 color = if (isSelectedTarget) {
                                     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.24f)
                                 } else {
-                                    SoftSlateSurface
+                                    MaterialTheme.colorScheme.surfaceVariant
                                 },
                                 border = BorderStroke(
                                     width = if (isSelectedTarget) 1.5.dp else 1.dp,
@@ -328,7 +327,7 @@ fun ProfileAndEligibilityScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Text(
-                                            text = "Peluang ${rec.passingChancePct}% • Kuota 2026: ${rec.position.quota2026}",
+                                            text = "Peluang ${rec.passingChancePct}%, kuota 2026 ${rec.position.quota2026}",
                                             style = CpnsTextStyles.timerStyle,
                                             color = MaterialTheme.colorScheme.primary,
                                         )
@@ -340,7 +339,7 @@ fun ProfileAndEligibilityScreen(
                                     }
                                     rec.activeAdvantages.firstOrNull()?.let { adv ->
                                         Text(
-                                            text = "• $adv",
+                                            text = "Keunggulan: $adv",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurface,
                                         )
@@ -377,7 +376,7 @@ fun ProfileAndEligibilityScreen(
                         onClick = onOpenFormationMapper,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
+                            .height(48.dp)
                             .testTag("open_formation_mapper_button"),
                     ) {
                         Text("Buka Peta Rasio Pelamar Lengkap")
@@ -406,7 +405,7 @@ fun ProfileAndEligibilityScreen(
             item {
                 EditorialCard {
                     Text(
-                        text = "Pemindai Profil & Kelayakan Formasi 2026",
+                        text = "Pemindai Profil dan Kelayakan Formasi 2026",
                         style = MaterialTheme.typography.titleLarge,
                     )
 
@@ -584,7 +583,7 @@ fun ProfileAndEligibilityScreen(
                         )
                     }
 
-                    Text("Kalender & Batas Belajar Efektif:", style = MaterialTheme.typography.labelLarge)
+                    Text("Kalender dan Batas Belajar Efektif", style = MaterialTheme.typography.labelLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ScheduleMode.entries.forEach { sm ->
                             FilterChip(
@@ -599,7 +598,7 @@ fun ProfileAndEligibilityScreen(
                         OutlinedTextField(
                             value = dailyCapText,
                             onValueChange = { dailyCapText = it },
-                            label = { Text("Batas Mnt/Hari (60–180)") },
+                            label = { Text("Menit/Hari") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.weight(1f),
@@ -607,7 +606,7 @@ fun ProfileAndEligibilityScreen(
                         OutlinedTextField(
                             value = reminderHourText,
                             onValueChange = { reminderHourText = it },
-                            label = { Text("Jam Pengingat (0–23)") },
+                            label = { Text("Jam Pengingat") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.weight(1f),
@@ -656,6 +655,7 @@ fun ProfileAndEligibilityScreen(
                                 )
                                 onSaveProfile(updated)
                             },
+                            contentPadding = PaddingValues(horizontal = 12.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
@@ -663,7 +663,7 @@ fun ProfileAndEligibilityScreen(
                         ) {
                             Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Simpan Profil")
+                            Text("Simpan", maxLines = 1)
                         }
 
                         OutlinedButton(
@@ -673,16 +673,18 @@ fun ProfileAndEligibilityScreen(
                                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                 } else {
                                     StudyReminderScheduler.scheduleReminders(context, hour, p.reminderMinute.toInt(), microPerDay)
-                                    notifFeedback = "Pengingat harian ($hour:${p.reminderMinute.toString().padStart(2, '0')}) & $microPerDay soal acak aktif."
+                                    notifFeedback = "Pengingat harian pukul $hour:${p.reminderMinute.toString().padStart(2, '0')}. $microPerDay soal acak aktif."
                                 }
                             },
+                            contentPadding = PaddingValues(horizontal = 12.dp),
                             modifier = Modifier
+                                .weight(1f)
                                 .height(48.dp)
                                 .testTag("enable_notifications_button"),
                         ) {
                             Icon(Icons.Filled.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Notif")
+                            Text("Pengingat", maxLines = 1)
                         }
                     }
 
@@ -712,7 +714,7 @@ fun ProfileAndEligibilityScreen(
                                 size = 32.dp,
                             )
                             Text(
-                                text = "Kuota & Token AI Google",
+                                text = "Kuota dan Token AI",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -809,7 +811,20 @@ fun ProfileAndEligibilityScreen(
                         fontWeight = FontWeight.Bold,
                     )
                     Cpns2026Catalog.documentChecklist2026.forEach { tip ->
-                        Text("• $tip", style = MaterialTheme.typography.bodySmall)
+                        Row(
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .size(14.dp),
+                            )
+                            Text(tip, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }
@@ -851,7 +866,7 @@ fun ProfileAndEligibilityScreen(
             // 5. Ringkasan Standar Bukti & Tingkat Keyakinan
             item {
                 Text(
-                    text = "Ringkasan Standar Bukti & Tingkat Keyakinan (Per 4 Des 2026)",
+                    text = "Ringkasan Standar Bukti dan Tingkat Keyakinan (per 4 Des 2026)",
                     style = MaterialTheme.typography.titleLarge,
                 )
             }

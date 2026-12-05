@@ -107,13 +107,13 @@ fun TutorAiHubScreen(
     var scannedPreviewBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
     var selectedBridgingTopic by remember {
-        mutableStateOf("Integritas, Pasal 33 & Anti Radikalisme (Ikatan Dinas 5 Tahun)")
+        mutableStateOf("Integritas, Pasal 33, dan Anti Radikalisme (Ikatan Dinas 5 Tahun)")
     }
     var bridgingAnswerText by remember { mutableStateOf("") }
     val bridgingTopics = listOf(
-        "Integritas, Pasal 33 & Anti Radikalisme (Ikatan Dinas 5 Tahun)",
-        "TKP Adaptasi TIK Etis & Kebocoran Data Layanan Publik",
-        "TIU Penalaran Induktif & Pemetaan Kertas Buram (Dual Coding)",
+        "Integritas, Pasal 33, dan Anti Radikalisme (Ikatan Dinas 5 Tahun)",
+        "TKP Adaptasi TIK Etis dan Kebocoran Data Layanan Publik",
+        "TIU Penalaran Induktif dan Pemetaan Kertas Buram",
     )
 
     val cameraLauncher = rememberLauncherForActivityResult(
@@ -199,7 +199,7 @@ fun TutorAiHubScreen(
                             Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Catatan Materi Disembunyikan • 3 Putaran • Skor < 75 Otomatis +1 Hari",
+                                text = "Catatan materi disembunyikan, 3 putaran. Skor di bawah 75 diulang besok.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
@@ -216,7 +216,7 @@ fun TutorAiHubScreen(
                             Text("Teach-Back TKP")
                         }
                         OutlinedButton(
-                            onClick = { onOpenTeachBack("Logika Silogisme & Perbandingan 3 Variabel P, Q, R") },
+                            onClick = { onOpenTeachBack("Logika Silogisme dan Perbandingan 3 Variabel P, Q, R") },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),
@@ -238,7 +238,7 @@ fun TutorAiHubScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "Pemindai Foto & Teks Soal (Guardrail 2026)",
+                            text = "Pemindai Foto dan Teks Soal",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
@@ -306,7 +306,7 @@ fun TutorAiHubScreen(
                             .height(48.dp)
                             .testTag("audit_question_button"),
                     ) {
-                        Text("Audit & Bedah Logika Soal 2026")
+                        Text("Audit dan Bedah Logika Soal")
                     }
 
                     AnimatedVisibility(visible = auditObsoleteDetected, enter = fadeIn() + expandVertically()) {
@@ -407,10 +407,10 @@ fun TutorAiHubScreen(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         )
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("Penghubung Konsep & Imajinasi ASN", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Penghubung Konsep dan Imajinasi ASN", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                     Text(
-                        text = "Elaborative interrogation + dual coding sesuai target ${state.eligibility.institution.name}.",
+                        text = "Latih menghubungkan konsep dengan kasus nyata dan gambaran visual untuk target ${state.eligibility.institution.name}.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -443,7 +443,7 @@ fun TutorAiHubScreen(
                         OutlinedTextField(
                             value = bridgingAnswerText,
                             onValueChange = { bridgingAnswerText = it },
-                            label = { Text("Tulis jawaban 2–3 kalimat Anda atas skenario di atas") },
+                            label = { Text("Tulis jawaban 2–3 kalimat untuk skenario di atas") },
                             minLines = 2,
                             maxLines = 4,
                             modifier = Modifier
@@ -458,7 +458,7 @@ fun TutorAiHubScreen(
                                 .height(48.dp)
                                 .testTag("evaluate_bridging_button"),
                         ) {
-                            Text("Evaluasi Jawaban AI (3 Rubrik, <=80 Kata)")
+                            Text("Evaluasi Jawaban AI (3 rubrik, maks. 80 kata)")
                         }
                         AiResponseBox(state = bridgingEvalAiState)
                     }

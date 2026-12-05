@@ -77,13 +77,13 @@ fun TeachBackSessionScreen(
     var inputText by remember { mutableStateOf("") }
     val presetTopics = listOf(
         "TKP Adaptasi TIK Etis: Mengapa Opsi C Skor 5 vs Opsi A",
-        "TIU Perbandingan 3 Variabel (P, Q, R) & Penalaran Induktif",
-        "TWK Empat Konsensus Kebangsaan & Integritas ASN",
-        "TIU Penalaran Matriks 3x3 & Rotasi Figural",
+        "TIU Perbandingan 3 Variabel (P, Q, R) dan Penalaran Induktif",
+        "TWK Empat Konsensus Kebangsaan dan Integritas ASN",
+        "TIU Penalaran Matriks 3x3 dan Rotasi Figural",
     )
 
     val turnLabel = when {
-        lastScore != null -> "Selesai • Skor Pemahaman: $lastScore/100"
+        lastScore != null -> "Selesai, skor pemahaman $lastScore/100"
         turnNumber == 1 -> "Putaran 1/3: Penjelasan Awal Tutup Buku"
         turnNumber == 2 -> "Putaran 2/3: Uji Kasus Ekstrem AI"
         else -> "Putaran 3/3: Penilaian Akhir (0–100)"
@@ -102,7 +102,7 @@ fun TeachBackSessionScreen(
                     title = {
                         Column {
                             Text(
-                                text = "Tutor AI • Teach-Back Tutup Buku",
+                                text = "Tutor AI: Teach-Back Tutup Buku",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -201,7 +201,7 @@ fun TeachBackSessionScreen(
                                 color = if (needsRepeat) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer,
                             )
                             StatusBadgePill(
-                                text = if (needsRepeat) "Antrean Ulang +1 Hari" else "Tuntas • Siap Lanjut",
+                                text = if (needsRepeat) "Diulang besok" else "Tuntas, siap lanjut",
                                 containerColor = MaterialTheme.colorScheme.surface,
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                             )
@@ -272,7 +272,7 @@ fun TeachBackSessionScreen(
                         },
                         enabled = aiState !is AiStreamState.Loading,
                         modifier = Modifier
-                            .height(52.dp)
+                            .height(48.dp)
                             .testTag("teachback_send_button"),
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Kirim Penjelasan")
@@ -292,7 +292,7 @@ private fun AiTeachBackMultiDevicePreview() {
     val sampleMessages = listOf(
         TeachBackMessage(
             isUser = false,
-            text = "Putaran 1/3 — TKP Adaptasi TIK Etis: Jelaskan mengapa Opsi C (melapor ke tim keamanan siber internal & memutus akses darurat sesuai SOP) bernilai 5 poin dibandingkan Opsi A (menunggu arahan lisan atasan keesokan hari)?",
+            text = "Putaran 1/3 — TKP Adaptasi TIK Etis: Jelaskan mengapa Opsi C (melapor ke tim keamanan siber internal dan memutus akses darurat sesuai SOP) bernilai 5 poin dibandingkan Opsi A (menunggu arahan lisan atasan keesokan hari)?",
         ),
         TeachBackMessage(
             isUser = true,

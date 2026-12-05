@@ -82,7 +82,6 @@ import com.example.ui.components.FormationRatioChart
 import com.example.ui.components.IconBadgeSquare
 import com.example.ui.components.MetricKpiTile
 import com.example.ui.components.StatusBadgePill
-import com.example.ui.theme.SoftSlateSurface
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -190,12 +189,12 @@ fun FormationMapperScreen(
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Text(
-                                        text = "Profil: ${profile.educationLevelEnum().name.replace("_", "-")} • ${profile.majorGroupEnum().label.substringBefore(",")}",
+                                        text = "Profil ${profile.educationLevelEnum().name.replace("_", "-")}, ${profile.majorGroupEnum().label.substringBefore(",")}",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                     )
                                     Text(
-                                        text = "IPK ${String.format("%.2f", profile.gpa)} • TOEFL ${profile.toeflScore} • ${latestSkdScore?.let { "SKD Terakhir: $it" } ?: "Belum Tes SKD"}",
+                                        text = "IPK ${String.format("%.2f", profile.gpa)}, TOEFL ${profile.toeflScore}, ${latestSkdScore?.let { "SKD terakhir $it" } ?: "belum tes SKD"}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -418,7 +417,7 @@ private fun PositionRatioCard(
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "${item.institution.name} • ${item.position.unitPlacement}",
+                    text = "${item.institution.name}, ${item.position.unitPlacement}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -443,7 +442,7 @@ private fun PositionRatioCard(
             )
             StatusBadgePill(
                 text = "Kuota 2026: ${item.position.quota2026}",
-                containerColor = SoftSlateSurface,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             )
             StatusBadgePill(
@@ -453,7 +452,7 @@ private fun PositionRatioCard(
                     HistoricalTrendDirection.STABIL -> Icons.AutoMirrored.Filled.TrendingFlat
                     HistoricalTrendDirection.MENINGKAT -> Icons.AutoMirrored.Filled.TrendingUp
                 },
-                containerColor = SoftSlateSurface,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (!item.isEligible) {
@@ -472,7 +471,7 @@ private fun PositionRatioCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "Estimasi Peluang Lolos Berbasis Rasio & Profil",
+                    text = "Estimasi Peluang Lolos Berdasarkan Rasio dan Profil",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -501,7 +500,7 @@ private fun PositionRatioCard(
 
         // Historical Cycle Mini Strip (2021 -> 2023 -> 2024)
         Surface(
-            color = SoftSlateSurface,
+            color = MaterialTheme.colorScheme.surfaceVariant,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
@@ -614,7 +613,7 @@ private fun PositionRatioCard(
                     fontWeight = FontWeight.Bold,
                 )
                 item.position.barrierFactors.forEach { factor ->
-                    Text("• $factor", style = MaterialTheme.typography.bodySmall)
+                    Text(factor, style = MaterialTheme.typography.bodySmall)
                 }
                 item.position.specialAdvantageNote?.let { note ->
                     Text(
@@ -630,7 +629,7 @@ private fun PositionRatioCard(
                     color = MaterialTheme.colorScheme.secondary,
                 )
                 Text(
-                    text = "Jenjang Dibuka: ${item.position.educationLevels.joinToString { it.name.replace("_", "-") }} • Kisaran Gaji: ${item.position.salaryRangeLabel}",
+                    text = "Jenjang dibuka ${item.position.educationLevels.joinToString { it.name.replace("_", "-") }}, kisaran gaji ${item.position.salaryRangeLabel}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -653,7 +652,7 @@ private fun PositionRatioCard(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(if (expanded) "Tutup Detail" else "Detail & Risiko TMS")
+                Text(if (expanded) "Tutup Detail" else "Detail dan Risiko TMS")
             }
 
             OutlinedButton(

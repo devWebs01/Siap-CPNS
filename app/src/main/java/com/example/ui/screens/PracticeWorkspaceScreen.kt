@@ -41,7 +41,6 @@ import androidx.compose.material.icons.filled.OutlinedFlag
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -188,9 +187,12 @@ fun ActiveQuizScreen(
                             val min = remaining / 60
                             val sec = remaining % 60
                             Text(
-                                text = "Soal ${currentIndex + 1}/${questions.size} • Sisa ${min}:${sec.toString().padStart(2, '0')}",
+                                text = "Soal ${currentIndex + 1} dari ${questions.size}, sisa ${min}:${sec.toString().padStart(2, '0')}",
                                 style = CpnsTextStyles.timerStyle,
                                 color = if (remaining <= 300) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     },
@@ -265,11 +267,11 @@ fun ActiveQuizScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .navigationBarsPadding()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            OutlinedButton(
+                            IconButton(
                                 onClick = {
                                     if (currentIndex > 0) {
                                         currentIndex--
@@ -279,42 +281,27 @@ fun ActiveQuizScreen(
                                     }
                                 },
                                 enabled = currentIndex > 0,
-                                contentPadding = PaddingValues(horizontal = 10.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(52.dp),
+                                modifier = Modifier.size(48.dp),
                             ) {
-                                Text("Sebelumnya", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Soal sebelumnya",
+                                )
                             }
 
-                            OutlinedButton(
-                                onClick = {
-                                    flaggedIndices[currentIndex] = !isFlagged
-                                },
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = if (isFlagged || suggestFlag) {
-                                        MaterialTheme.colorScheme.secondaryContainer
-                                    } else {
-                                        Color.Transparent
-                                    },
-                                    contentColor = if (isFlagged || suggestFlag) {
-                                        MaterialTheme.colorScheme.onSecondaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                ),
-                                contentPadding = PaddingValues(horizontal = 10.dp),
-                                modifier = Modifier
-                                    .weight(0.95f)
-                                    .height(52.dp),
+                            IconButton(
+                                onClick = { flaggedIndices[currentIndex] = !isFlagged },
+                                modifier = Modifier.size(48.dp),
                             ) {
                                 Icon(
                                     imageVector = if (isFlagged) Icons.Filled.Flag else Icons.Filled.OutlinedFlag,
-                                    contentDescription = "Tandai Ragu-Ragu",
-                                    modifier = Modifier.size(16.dp),
+                                    contentDescription = if (isFlagged) "Hapus tanda ragu-ragu" else "Tandai ragu-ragu",
+                                    tint = if (isFlagged || suggestFlag) {
+                                        MaterialTheme.colorScheme.secondary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(if (isFlagged) "Ditandai" else "Ragu-Ragu", maxLines = 1)
                             }
 
                             Button(
@@ -328,14 +315,14 @@ fun ActiveQuizScreen(
                                         finishCurrentQuiz()
                                     }
                                 },
-                                contentPadding = PaddingValues(horizontal = 10.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp),
                                 modifier = Modifier
-                                    .weight(1.15f)
-                                    .height(52.dp)
+                                    .weight(1f)
+                                    .height(48.dp)
                                     .testTag(if (currentIndex < questions.lastIndex) "next_question_button" else "finish_quiz_button"),
                             ) {
                                 Text(
-                                    text = if (currentIndex < questions.lastIndex) "Simpan & Lanjutkan" else "Selesai & Skor",
+                                    text = if (currentIndex < questions.lastIndex) "Simpan dan Lanjutkan" else "Selesai dan Skor",
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -499,7 +486,7 @@ fun ActiveQuizScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Penghubung Konsep & Imajinasi AI", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Penghubung Konsep dan Imajinasi AI", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
                 Text(
                     text = "Kaitkan materi blok belajar barusan dengan kasus nyata ASN 2026:",
@@ -512,7 +499,7 @@ fun ActiveQuizScreen(
                     OutlinedTextField(
                         value = bridgingAnswerText,
                         onValueChange = { bridgingAnswerText = it },
-                        label = { Text("Tulis jawaban 2–3 kalimat Anda…") },
+                        label = { Text("Tulis jawaban 2–3 kalimat") },
                         minLines = 2,
                         maxLines = 4,
                         modifier = Modifier.fillMaxWidth(),
@@ -522,9 +509,9 @@ fun ActiveQuizScreen(
                         enabled = bridgingAnswerText.isNotBlank() && bridgingEvalAiState !is AiStreamState.Loading,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp),
+                            .height(48.dp),
                     ) {
-                        Text("Evaluasi 3 Rubrik AI (<=80 Kata)")
+                        Text("Evaluasi Jawaban (maks. 80 kata)", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                     AiResponseBox(state = bridgingEvalAiState)
                 }
@@ -532,9 +519,9 @@ fun ActiveQuizScreen(
                     onClick = { showBridgingBottomSheet = false },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
+                        .height(48.dp),
                 ) {
-                    Text("Selesai & Lihat Ringkasan Blok")
+                    Text("Selesai dan Lihat Ringkasan Blok")
                 }
                 Spacer(modifier = Modifier.height(16.dp))
             }
@@ -581,10 +568,12 @@ fun PracticeWorkspaceContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StatusBadgePill(
-                text = "${question.subtest.code} • ${question.topicLabel}",
+                text = "${question.subtest.code} — ${question.topicLabel}",
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.weight(1f, fill = false),
             )
+            Spacer(modifier = Modifier.width(8.dp))
 
             val minItem = questionElapsedSeconds / 60
             val secItem = questionElapsedSeconds % 60
@@ -652,9 +641,9 @@ fun PracticeWorkspaceContent(
                 ) {
                     Text(
                         text = if (speedDrillLocked) {
-                            "Speed-Drill: Opsi terkunci di detik ke-45! Tandai & Lewati."
+                            "Opsi terkunci pada detik ke-45. Tandai lalu lewati soal ini."
                         } else {
-                            "Batas 60 detik putaran pertama terlampaui. Tandai Ragu-Ragu & lewati?"
+                            "Waktu soal melewati 60 detik. Tandai ragu-ragu lalu lewati?"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = if (speedDrillLocked) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
@@ -712,12 +701,12 @@ fun PracticeWorkspaceContent(
                 borderColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f),
                 contentPadding = 14.dp,
             ) {
-                Text("Pembahasan Logika 2026 & Pembedah Pengecoh", style = MaterialTheme.typography.titleSmall)
+                Text("Pembahasan dan Analisis Pengecoh", style = MaterialTheme.typography.titleSmall)
                 Text("$tkpScoreText${question.explanation}", style = MaterialTheme.typography.bodySmall)
                 if (question.subtest != Subtest.TKP) {
                     val distractorIndices = question.options.indices.filter { it != question.correctIndex }.take(2)
                     Text(
-                        text = "Mengapa Pengecoh Salah (${distractorIndices.joinToString(" & ") { letters[it] }}): Pengecoh mengandalkan asumsi luar premis atau mengabaikan batasan regulasi 2026.",
+                        text = "Mengapa ${distractorIndices.joinToString(" dan ") { letters[it] }} kurang tepat: pilihan tersebut memakai asumsi di luar premis atau mengabaikan batasan regulasi 2026.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -977,7 +966,7 @@ private fun DiagnosticResultScreen(
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "${tier.targetScoreLabel} • ${profile.scheduleModeEnum().label}",
+                text = "${tier.targetScoreLabel}, ${profile.scheduleModeEnum().label}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -997,7 +986,7 @@ private fun DiagnosticResultScreen(
             onClick = onStartDayOne,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(48.dp)
                 .testTag("start_day_one_button"),
         ) {
             Text("Mulai Hari Pertama")
@@ -1036,26 +1025,26 @@ private fun QuizResultSummary(
             containerColor = if (result.passedGate) MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
             borderColor = if (result.passedGate) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
         ) {
-            Text("LAPIS 1 • GERBANG AMBANG BATAS", style = MaterialTheme.typography.labelSmall)
+            Text("LAPIS 1: GERBANG AMBANG BATAS", style = MaterialTheme.typography.labelSmall)
             Text(
-                text = if (result.passedGate) "MEMENUHI GERBANG AMBANG BATAS!" else "BELUM LOLOS AMBANG BATAS SUBTES",
+                text = if (result.passedGate) "Ambang batas terpenuhi" else "Belum lolos ambang batas subtes",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "TWK ${result.twkScore}/${pathway.twkGate} • TIU ${result.tiuScore}/${pathway.tiuGate} • TKP ${result.tkpScore}/${pathway.tkpGate}",
+                text = "TWK ${result.twkScore}/${pathway.twkGate}, TIU ${result.tiuScore}/${pathway.tiuGate}, TKP ${result.tkpScore}/${pathway.tkpGate}",
                 style = CpnsTextStyles.timerStyle,
             )
             if (!result.passedGate) {
                 Text(
-                    text = "Gatekeeping Lock 55% aktif pada ${weakestSubtest.code}: kenaikan level topik lain ditahan sampai PG subtes tercapai.",
+                    text = "Kenaikan level topik lain ditahan sampai ambang batas ${weakestSubtest.code} tercapai.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
 
         EditorialCard {
-            Text("LAPIS 2 • DAYA SAING 3X FORMASI", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text("LAPIS 2: DAYA SAING 3X FORMASI", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1072,7 +1061,7 @@ private fun QuizResultSummary(
                     .clip(RoundedCornerShape(999.dp)),
             )
             Text(
-                text = "Pemecah seri peringkat (Pasal 28 ayat 6): TKP -> TIU -> TWK. Integrasi akhir: SKD 40% + SKB 60%.",
+                text = "Urutan pemecah seri peringkat: TKP, TIU, lalu TWK. Nilai akhir memakai SKD 40% dan SKB 60%.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1082,20 +1071,25 @@ private fun QuizResultSummary(
             containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
             borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f),
         ) {
-            Text("LAPIS 3 • REKOMENDASI INTERVENSI OTOMATIS", style = MaterialTheme.typography.labelSmall)
+            Text("LAPIS 3: REKOMENDASI INTERVENSI OTOMATIS", style = MaterialTheme.typography.labelSmall)
             Text(text = result.weaknessSummary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
             Button(
                 onClick = { onLaunchRemediation(weakestSubtest) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(48.dp)
                     .testTag("one_tap_remediation_button"),
             ) {
-                Text("1-Ketuk Mulai Paket Penguatan ${weakestSubtest.code}")
+                Text(
+                    text = "Mulai Paket Penguatan ${weakestSubtest.code}",
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
 
-        Text("Pembahasan & Pembedah Pengecoh (Skor 5 vs 4):", style = MaterialTheme.typography.titleMedium)
+        Text("Pembahasan dan Pembedah Pengecoh (Skor 5 vs 4)", style = MaterialTheme.typography.titleMedium)
         val letters = listOf("A", "B", "C", "D", "E")
         questions.take(15).forEachIndexed { idx, q ->
             val chosen = selectedAnswers[idx]
@@ -1106,7 +1100,7 @@ private fun QuizResultSummary(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = "Pilihan Anda: ${chosen?.let { letters.getOrNull(it) } ?: "Kosong"} • Kunci: ${letters.getOrNull(q.correctIndex)}",
+                    text = "Pilihan Anda ${chosen?.let { letters.getOrNull(it) } ?: "kosong"}, kunci ${letters.getOrNull(q.correctIndex)}",
                     style = MaterialTheme.typography.labelSmall,
                 )
                 Text(q.explanation, style = MaterialTheme.typography.bodySmall)
@@ -1117,7 +1111,7 @@ private fun QuizResultSummary(
             onClick = onClose,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
+                .height(48.dp),
         ) {
             Text("Kembali ke Dasbor")
         }
@@ -1134,7 +1128,7 @@ private fun PracticeWorkspaceScreenPreview() {
         id = "prev_tiu_3var",
         subtest = Subtest.TIU,
         topicId = "tiu_perbandingan_3",
-        topicLabel = "TIU • Perbandingan 3 Variabel",
+        topicLabel = "Perbandingan 3 Variabel",
         isNew2026Pattern = true,
         prompt = "Sebuah instansi pusat mengalokasikan anggaran pelatihan digital untuk 3 unit vertikal. Diketahui P = 3/4 dari Rp 240 juta, Q = 25% lebih besar dari 140 juta, dan R = rata-rata P dan Q ditambah 5 juta. Hubungan kuantitatif paling tepat antara P, Q, dan R adalah…",
         options = listOf(
@@ -1166,11 +1160,11 @@ private fun PracticeWorkspaceScreenPreview() {
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            OutlinedButton(onClick = {}, modifier = Modifier.weight(1f).height(52.dp)) {
+                            OutlinedButton(onClick = {}, modifier = Modifier.weight(1f).height(48.dp)) {
                                 Text("Sebelumnya")
                             }
-                            Button(onClick = {}, modifier = Modifier.weight(1.2f).height(52.dp)) {
-                                Text("Simpan & Lanjutkan")
+                            Button(onClick = {}, modifier = Modifier.weight(1.2f).height(48.dp)) {
+                                Text("Simpan dan Lanjutkan")
                             }
                         }
                     }

@@ -187,9 +187,9 @@ fun CatSimulationContent(
             ) {
                 Text(
                     text = if (remainingSeconds <= 300) {
-                        "Menit ke-95+ Ruang CAT: Jangan ubah jawaban TKP secara impulsif! Fokus meninjau soal bertanda Ragu-Ragu."
+                        "Waktu tersisa 5 menit. Tinjau soal bertanda ragu-ragu dan hindari mengubah jawaban TKP secara impulsif."
                     } else {
-                        "Sisa <= 10 menit Ruang CAT: Pertahankan jawaban TKP awal dan tuntaskan soal Ragu-Ragu."
+                        "Waktu tersisa 10 menit. Pertahankan jawaban TKP awal dan tuntaskan soal bertanda ragu-ragu."
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -204,7 +204,7 @@ fun CatSimulationContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StatusBadgePill(
-                text = "Soal ${currentIndex + 1} • ${question.subtest.code}",
+                text = "Soal ${currentIndex + 1}, ${question.subtest.code}",
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -388,19 +388,19 @@ private fun CatSimulationMultiDevicePreview() {
                         ) {
                             OutlinedButton(
                                 onClick = { if (currentIdx > 0) currentIdx-- },
-                                modifier = Modifier.weight(1f).height(52.dp),
+                                modifier = Modifier.weight(1f).height(48.dp),
                                 contentPadding = PaddingValues(horizontal = 8.dp),
                             ) { Text("Sebelumnya", maxLines = 1) }
                             OutlinedButton(
                                 onClick = { flags[currentIdx] = !(flags[currentIdx] ?: false) },
-                                modifier = Modifier.weight(0.95f).height(52.dp),
+                                modifier = Modifier.weight(0.95f).height(48.dp),
                                 contentPadding = PaddingValues(horizontal = 8.dp),
-                            ) { Text("Ragu-Ragu", maxLines = 1) }
+                            ) { Text("Ragu-ragu", maxLines = 1) }
                             Button(
                                 onClick = { if (currentIdx < sampleQuestions.lastIndex) currentIdx++ },
-                                modifier = Modifier.weight(1.15f).height(52.dp),
+                                modifier = Modifier.weight(1.15f).height(48.dp),
                                 contentPadding = PaddingValues(horizontal = 8.dp),
-                            ) { Text("Simpan & Lanjutkan", maxLines = 1) }
+                            ) { Text("Simpan dan Lanjutkan", maxLines = 1) }
                         }
                     }
                 }

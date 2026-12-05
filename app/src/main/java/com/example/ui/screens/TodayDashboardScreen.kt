@@ -43,7 +43,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,9 +61,11 @@ import com.example.model.SkillTier
 import com.example.notifications.StudyReminderScheduler
 import com.example.ui.AiStreamState
 import com.example.ui.DashboardDerivedState
+import com.example.ui.ResponsiveTokens
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.IconBadgeSquare
 import com.example.ui.components.StatusBadgePill
+import com.example.ui.rememberAppWindowSize
 import com.example.ui.theme.CpnsTextStyles
 import com.example.ui.theme.SiapCpnsTheme
 import java.util.Calendar
@@ -97,11 +98,12 @@ fun DashboardScreen(
         it.sessionType == "TRYOUT_SKD_CAT" || it.sessionType == "DIAGNOSTIC_2026"
     }
     var dismissCircuitBreakerForNow by remember(state.loadStatus.isCooldownLocked) { mutableStateOf(false) }
-    var showDiagnosticPreviewOverride by remember { mutableStateOf(false) }
     var showUtilityBottomSheet by remember { mutableStateOf(false) }
     var utilitySheetType by remember { mutableStateOf("ratio") } // "ratio" or "ai"
 
-    val isDiagnosticDone = profile.diagnosticDone && !showDiagnosticPreviewOverride
+    val isDiagnosticDone = profile.diagnosticDone
+    val windowSize = rememberAppWindowSize()
+    val horizontalMargin = ResponsiveTokens.horizontalScreenMargin(windowSize)
 
     val daysUntilSkd = remember {
         val target = Calendar.getInstance().apply { set(2027, Calendar.FEBRUARY, 2, 8, 0, 0) }
@@ -121,12 +123,12 @@ fun DashboardScreen(
                     modifier = Modifier.size(32.dp),
                 )
             },
-            title = { Text("Pemutus Sirkuit Kelelahan Kognitif") },
+            title = { Text("Batas Belajar Tercapai") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(state.loadStatus.guardMessage, style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        text = "Studi psikologi kognitif membuktikan belajar saat lelah menurunkan retensi & akurasi TKP. Istirahat wajib ${state.loadStatus.cooldownMinutes} menit mengunci blok baru.",
+                        text = "Belajar saat lelah menurunkan daya ingat dan akurasi TKP. Istirahat ${state.loadStatus.cooldownMinutes} menit sebelum membuka blok baru.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -139,18 +141,18 @@ fun DashboardScreen(
                         dismissCircuitBreakerForNow = true
                     },
                     modifier = Modifier
-                        .height(52.dp)
+                        .height(48.dp)
                         .testTag("modal_complete_cooldown_button"),
                 ) {
-                    Text("Saya Sudah Istirahat (${state.loadStatus.cooldownMinutes} Mnt)", maxLines = 1, softWrap = false)
+                    Text("Sudah Istirahat (${state.loadStatus.cooldownMinutes} Menit)", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             },
             dismissButton = {
                 OutlinedButton(
                     onClick = { dismissCircuitBreakerForNow = true },
-                    modifier = Modifier.height(52.dp),
+                    modifier = Modifier.height(48.dp),
                 ) {
-                    Text("Lihat Ringkasan", maxLines = 1, softWrap = false)
+                    Text("Lihat Ringkasan", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             },
         )
@@ -173,34 +175,9 @@ fun DashboardScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 720.dp),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Preview Toggle for Diagnostic State
-            item {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "Mode Pratinjau: ${if (isDiagnosticDone) "Selesai Diagnostik" else "Belum Diagnostik"}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        TextButton(onClick = { showDiagnosticPreviewOverride = !showDiagnosticPreviewOverride }) {
-                            Text(if (showDiagnosticPreviewOverride) "Reset Status" else "Ubah Status", style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-            }
-
             // 1. EDITORIAL STATUS & PASSING GRADE READINESS STRIP (Taste Skill Bento)
             item {
                 EditorialCard(contentPadding = 18.dp) {
@@ -210,7 +187,7 @@ fun DashboardScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         StatusBadgePill(
-                            text = "SKD: H-$daysUntilSkd (2 Feb 2027)",
+                            text = "SKD H-$daysUntilSkd",
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
@@ -228,7 +205,7 @@ fun DashboardScreen(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = "PROYEKSI SKOR SKD (PG ${pathway.twkGate}/${pathway.tiuGate}/${pathway.tkpGate})",
+                                text = "Proyeksi Skor SKD",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -239,7 +216,7 @@ fun DashboardScreen(
                             )
                         }
                         StatusBadgePill(
-                            text = if (isOfflineMode) "Offline" else "${profile.streakDays}d Sync",
+                            text = if (isOfflineMode) "Offline" else "${profile.streakDays} hari runtun",
                             containerColor = if (isOfflineMode) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.tertiaryContainer,
                             contentColor = if (isOfflineMode) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onTertiaryContainer,
                             icon = if (isOfflineMode) Icons.Filled.CloudOff else Icons.Filled.CloudDone,
@@ -272,7 +249,7 @@ fun DashboardScreen(
                     }
 
                     Text(
-                        text = "Target aman 3x formasi: 391–410+ • Batas aman berkas SSCASN: 14 Des 2026",
+                        text = "Ambang batas PG ${pathway.twkGate}/${pathway.tiuGate}/${pathway.tkpGate}. Target aman 3x formasi 391–410. Batas unggah berkas SSCASN 14 Des 2026.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -300,13 +277,13 @@ fun DashboardScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Mode Tenang H-1 & Checklist Hari-H",
+                                text = "Mode Tenang H-1 dan Checklist Hari-H",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
                         Text(
-                            text = "Jadwal Anda: $examDateLabel • Sesi $selectedSessionSlot ($sessionHourLabel). Notifikasi acak dimatikan.",
+                            text = "Jadwal Anda $examDateLabel, sesi $selectedSessionSlot ($sessionHourLabel). Notifikasi acak dimatikan.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -321,12 +298,12 @@ fun DashboardScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp)
+                                .height(48.dp)
                                 .testTag("open_cat_maps_button"),
                         ) {
                             Icon(Icons.Filled.Map, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Buka Rute Maps Lokasi CAT (${profile.domicileCity})", maxLines = 1, softWrap = false)
+                            Text("Buka Rute Lokasi CAT", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -347,17 +324,17 @@ fun DashboardScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             StatusBadgePill(
-                                text = "WAJIB • MENIT 0–30",
+                                text = "WAJIB, MENIT 0–30",
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                             Text(
-                                text = "Tes Diagnostik Kilat (25 Soal • 22,5 Menit)",
+                                text = "Tes Diagnostik Kilat",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "Kalibrasi awal kisi-kisi KepmenPANRB 674/2026 untuk mengklasifikasikan Anda ke jalur Pemula, Menengah, atau Lanjutan.",
+                                text = "25 soal dalam 22,5 menit untuk mengukur awal kesiapan Anda terhadap kisi-kisi KepmenPANRB 674/2026.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -365,10 +342,10 @@ fun DashboardScreen(
                                 onClick = onStartDiagnostic,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(52.dp)
+                                    .height(48.dp)
                                     .testTag("start_diagnostic_button"),
                             ) {
-                                Text("Mulai Tes Diagnostik 25 Soal", maxLines = 1, softWrap = false)
+                                Text("Mulai Diagnostik 25 Soal", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -402,10 +379,12 @@ fun DashboardScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Ulangan Berjeda • 12 Mnt",
+                                text = "Ulangan Berjeda, 12 Menit",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f),
                             )
+                            Spacer(modifier = Modifier.width(8.dp))
                             StatusBadgePill(
                                 text = "${state.dueCards.size} jatuh tempo",
                                 containerColor = if (state.dueCards.isNotEmpty()) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.tertiaryContainer,
@@ -414,9 +393,9 @@ fun DashboardScreen(
                         }
                         Text(
                             text = if (state.dueCards.isNotEmpty()) {
-                                "${state.dueCards.size} Soal Variasi Baru (Fokus: Perbandingan 3 Variabel & TIK)."
+                                "${state.dueCards.size} soal variasi baru, fokus perbandingan tiga variabel dan TIK."
                             } else {
-                                "Seluruh kartu hari ini sudah tuntas!"
+                                "Semua kartu hari ini sudah selesai."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -426,7 +405,7 @@ fun DashboardScreen(
                                 onClick = onStartDueSpacedReview,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(52.dp)
+                                    .height(48.dp)
                                     .testTag("start_spaced_review_button"),
                             ) {
                                 Text("Ulangi", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
@@ -435,7 +414,7 @@ fun DashboardScreen(
                                 onClick = { onNavigateTab(1) },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(52.dp),
+                                    .height(48.dp),
                             ) {
                                 Text("Dek (${state.allCards.size})", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
@@ -454,10 +433,12 @@ fun DashboardScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "Blok Belajar Utama • 45 Mnt",
+                                    text = "Blok Belajar Utama, 45 Menit",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f),
                                 )
+                                Spacer(modifier = Modifier.width(8.dp))
                                 StatusBadgePill(
                                     text = "A-B-C",
                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -465,7 +446,7 @@ fun DashboardScreen(
                                 )
                             }
                             Text(
-                                text = "Urutan silang A-B-C: 15m TWK -> 15m TIU -> 15m TKP dengan Pertanyaan Imajinasi AI.",
+                                text = "Rotasi silang: 15 menit TWK, 15 menit TIU, lalu 15 menit TKP dengan pertanyaan imajinasi dari AI.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -474,11 +455,11 @@ fun DashboardScreen(
                                 enabled = !cooldownLocked,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(52.dp)
+                                    .height(48.dp)
                                     .testTag("start_interleaved_block_button"),
                             ) {
                                 Text(
-                                    if (cooldownLocked) "Terkunci (Istirahat ${state.loadStatus.cooldownMinutes} Mnt)" else "Blok Silang",
+                                    if (cooldownLocked) "Terkunci, Istirahat ${state.loadStatus.cooldownMinutes} Menit" else "Mulai Blok Silang",
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
@@ -496,10 +477,12 @@ fun DashboardScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "Closed-Book Teach-Back • 5 Mnt",
+                                    text = "Teach-Back Tanpa Catatan, 5 Menit",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f),
                                 )
+                                Spacer(modifier = Modifier.width(8.dp))
                                 StatusBadgePill(
                                     text = "Tutup Buku",
                                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -507,16 +490,16 @@ fun DashboardScreen(
                                 )
                             }
                             Text(
-                                text = "Sesi Socratic 3 putaran untuk menguji pemahaman materi tanpa catatan.",
+                                text = "Sesi Socratic tiga putaran untuk menguji pemahaman tanpa membuka catatan.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(
-                                    onClick = { onOpenTeachBack("Logika Silogisme & Etika TKP 2026") },
+                                    onClick = { onOpenTeachBack("Logika Silogisme dan Etika TKP 2026") },
                                     modifier = Modifier
                                         .weight(1.2f)
-                                        .height(52.dp)
+                                        .height(48.dp)
                                         .testTag("start_teach_back_button"),
                                 ) {
                                     Icon(Icons.Filled.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -527,9 +510,9 @@ fun DashboardScreen(
                                     onClick = onStartMicroRetrieval,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(52.dp),
+                                        .height(48.dp),
                                 ) {
-                                    Text("1 Soal", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    Text("Latihan Singkat", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
@@ -540,7 +523,7 @@ fun DashboardScreen(
             // 4. COMPACT UTILITY STRIP (Clickable rows opening ModalBottomSheet)
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Ringkasan Analitik Pendukung", style = MaterialTheme.typography.titleSmall)
+                    Text("Analitik Pendukung", style = MaterialTheme.typography.titleSmall)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -589,8 +572,8 @@ fun DashboardScreen(
                                 Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
-                                    Text("Detektor AI", style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text("Aman (0 Obsolete)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                                    Text("Detektor Materi", style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Materi bersih", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
                                 }
                             }
                         }
@@ -627,14 +610,14 @@ fun DashboardScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp),
+                            .height(48.dp),
                     ) {
-                        Text("Buka Peta Rasio Lengkap", maxLines = 1, softWrap = false)
+                        Text("Buka Peta Rasio Lengkap", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 } else {
-                    Text("Detektor Kekurangan AI & Guardrail 2026", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Detektor Materi Usang 2026", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(
-                        text = "Sistem deteksi otomatis aktif memindai seluruh materi latihan terhadap KepmenPANRB Nomor 674 Tahun 2026. Materi usang seperti Sinonim/Antonim dan Analogi Kata A:B=C:D disaring otomatis menjadi Penalaran Induktif & Matriks 3x3.",
+                        text = "Pemindai otomatis memeriksa seluruh materi latihan terhadap KepmenPANRB Nomor 674 Tahun 2026. Materi lama seperti sinonim, antonim, dan analogi kata diganti menjadi penalaran induktif dan matriks 3x3.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -642,7 +625,7 @@ fun DashboardScreen(
                         onClick = { showUtilityBottomSheet = false },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp),
+                            .height(48.dp),
                     ) {
                         Text("Tutup", maxLines = 1, softWrap = false)
                     }

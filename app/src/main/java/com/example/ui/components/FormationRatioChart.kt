@@ -30,12 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.example.engine.FormationMappingEngine
 import com.example.engine.MappedPositionRecommendation
 import com.example.model.RatioCompetitionTier
-import com.example.ui.theme.AmberSecondary
-import com.example.ui.theme.CobaltPrimary
-import com.example.ui.theme.EmeraldTertiary
-import com.example.ui.theme.ErrorCrimson
-import com.example.ui.theme.SoftBorderLight
-import com.example.ui.theme.SoftSlateSurface
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -48,17 +42,14 @@ fun FormationRatioChart(
 
     val maxRatio = (displayItems.maxOfOrNull { it.avgHistoricalRatio } ?: 20.0).coerceAtLeast(10.0)
 
-    EditorialCard(
-        modifier = modifier,
-        elevation = 1.dp,
-    ) {
+    EditorialCard(modifier = modifier) {
         Text(
-            text = "Peta Perbandingan Rasio Pelamar (Historis 2021–2024)",
+            text = "Peta Perbandingan Rasio Pelamar (2021–2024)",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "Batang lebih pendek berarti jumlah pelamar per 1 kursi lebih sedikit sehingga peluang tembus 3x formasi lebih besar.",
+            text = "Batang pendek menandakan lebih sedikit pelamar per kursi, sehingga peluang masuk 3x formasi lebih besar.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -66,11 +57,13 @@ fun FormationRatioChart(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             displayItems.forEach { rec ->
                 val barColor = when (rec.competitionTier) {
-                    RatioCompetitionTier.SANGAT_LONGGAR -> EmeraldTertiary
-                    RatioCompetitionTier.MINIM_PESAING -> CobaltPrimary
-                    RatioCompetitionTier.SEDANG -> AmberSecondary
-                    RatioCompetitionTier.KETAT -> ErrorCrimson
+                    RatioCompetitionTier.SANGAT_LONGGAR -> MaterialTheme.colorScheme.tertiary
+                    RatioCompetitionTier.MINIM_PESAING -> MaterialTheme.colorScheme.primary
+                    RatioCompetitionTier.SEDANG -> MaterialTheme.colorScheme.secondary
+                    RatioCompetitionTier.KETAT -> MaterialTheme.colorScheme.error
                 }
+                val trackColor = MaterialTheme.colorScheme.surfaceVariant
+                val tickColor = MaterialTheme.colorScheme.outlineVariant
                 val fraction = (rec.avgHistoricalRatio / maxRatio).toFloat().coerceIn(0.08f, 1f)
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -80,7 +73,7 @@ fun FormationRatioChart(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "${rec.position.positionTitle.substringBefore(" (")} • ${rec.institution.name.substringBefore(" (")}",
+                            text = "${rec.position.positionTitle.substringBefore(" (")} di ${rec.institution.name.substringBefore(" (")}",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -103,7 +96,7 @@ fun FormationRatioChart(
                     ) {
                         val corner = CornerRadius(6.dp.toPx(), 6.dp.toPx())
                         drawRoundRect(
-                            color = SoftSlateSurface,
+                            color = trackColor,
                             topLeft = Offset.Zero,
                             size = Size(size.width, size.height),
                             cornerRadius = corner,
@@ -112,7 +105,7 @@ fun FormationRatioChart(
                         listOf(0.25f, 0.5f, 0.75f).forEach { mark ->
                             val x = size.width * mark
                             drawLine(
-                                color = SoftBorderLight,
+                                color = tickColor,
                                 start = Offset(x, 0f),
                                 end = Offset(x, size.height),
                                 strokeWidth = 1.dp.toPx(),
@@ -133,10 +126,10 @@ fun FormationRatioChart(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            RatioLegendDot("Sangat Longgar (<=1:8)", EmeraldTertiary)
-            RatioLegendDot("Minim Pesaing (<=1:18)", CobaltPrimary)
-            RatioLegendDot("Sedang (<=1:35)", AmberSecondary)
-            RatioLegendDot("Ketat (>1:35)", ErrorCrimson)
+            RatioLegendDot("Sangat longgar (≤1:8)", MaterialTheme.colorScheme.tertiary)
+            RatioLegendDot("Minim pesaing (≤1:18)", MaterialTheme.colorScheme.primary)
+            RatioLegendDot("Sedang (≤1:35)", MaterialTheme.colorScheme.secondary)
+            RatioLegendDot("Ketat (>1:35)", MaterialTheme.colorScheme.error)
         }
     }
 }

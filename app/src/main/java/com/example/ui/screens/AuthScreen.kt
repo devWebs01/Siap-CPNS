@@ -121,7 +121,7 @@ fun AuthScreen(
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             StatusBadgePill(
-                                text = "PERMENPANRB 18/2026 • KEPMENPANRB 674/2026",
+                                text = "Kisi-kisi Resmi CPNS 2026",
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 icon = Icons.Filled.VerifiedUser,
@@ -134,7 +134,7 @@ fun AuthScreen(
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
-                                    text = "Audit Syarat 24 Instansi • 154.052 Formasi • CAT BKN & Tutor AI",
+                                    text = "Audit syarat 24 instansi, 154.052 formasi, CAT BKN, dan Tutor AI.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -158,28 +158,28 @@ fun AuthScreen(
                 // Editorial Value Card
                 EditorialCard(contentPadding = 20.dp) {
                     Text(
-                        text = "Masuk & Siap Belajar Kurang dari 30 Menit",
+                        text = "Masuk dan Siap Belajar dalam 30 Menit",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     FeatureRow(
                         icon = Icons.Filled.VerifiedUser,
-                        title = "Audit Syarat & Formasi Minim Pesaing",
-                        subtitle = "Validasi IPK, akreditasi tanggal lulus, TOEFL, ikatan 5 th, & kalkulator SKD 2024.",
+                        title = "Audit Syarat dan Formasi Minim Pesaing",
+                        subtitle = "Validasi IPK, akreditasi tanggal lulus, TOEFL, ikatan 5 tahun, dan kalkulator SKD 2024.",
                     )
                     FeatureRow(
                         icon = Icons.Filled.CheckCircle,
                         title = "Kurikulum Resmi Kisi-Kisi 674/2026",
-                        subtitle = "Penalaran Induktif, Perbandingan 3 Data, Matriks 3x3, & TKP TIK Etis (tanpa soal usang).",
+                        subtitle = "Penalaran induktif, perbandingan 3 data, matriks 3x3, dan TKP TIK etis tanpa soal usang.",
                     )
                     FeatureRow(
                         icon = Icons.Filled.Schedule,
-                        title = "Simulasi CAT BKN 110 Soal & SKB 60%",
+                        title = "Simulasi CAT BKN 110 Soal dan SKB 60%",
                         subtitle = "Mode Sprint 60 Hari menuju SKD 2–21 Feb 2027 dengan penjaga beban kognitif.",
                     )
                     FeatureRow(
                         icon = Icons.Filled.AutoAwesome,
-                        title = "Tutor AI Gemini & Pemindai Foto Soal",
+                        title = "Tutor AI dan Pemindai Foto Soal",
                         subtitle = "Teach-Back tutup buku 3 putaran serta audit foto/teks soal lawas otomatis.",
                     )
                 }
@@ -218,7 +218,7 @@ fun AuthScreen(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
+                            .height(48.dp)
                             .testTag("email_sign_in_button"),
                     ) {
                         Icon(

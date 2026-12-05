@@ -52,14 +52,14 @@ private fun MainScaffoldMultiDevicePreview() {
         MainScaffold(
             selectedTab = 0,
             onSelectTab = {},
-            subtitle = "Kemenhut • Jalur Umum",
+            subtitle = "Kemenhut, Jalur Umum",
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.background,
             ) {
                 Text(
-                    text = "Pratinjau Utama CPNS 2026 Multi-Perangkat",
+                    text = "Tata Letak Utama CPNS 2026 Lintas Perangkat",
                     modifier = Modifier.padding(24.dp),
                     style = MaterialTheme.typography.titleMedium,
                 )

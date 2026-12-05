@@ -302,7 +302,7 @@ private fun AdaptiveScaffoldMultiDevicePreview() {
         AdaptiveScaffold(
             selectedTab = 0,
             onSelectTab = {},
-            subtitle = "Kemenhut • Jalur Umum",
+            subtitle = "Kemenhut, Jalur Umum",
         ) { windowSize ->
             Surface(
                 modifier = Modifier.fillMaxSize(),

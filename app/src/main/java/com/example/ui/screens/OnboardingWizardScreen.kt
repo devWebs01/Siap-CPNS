@@ -61,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.engine.CheckSeverity
 import com.example.engine.CompetitionLevel
@@ -76,7 +77,6 @@ import com.example.model.SelectionPathway
 import com.example.model.UserStudyProfile
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.StatusBadgePill
-import com.example.ui.theme.SoftSlateSurface
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -180,11 +180,11 @@ fun OnboardingWizardScreen(
                             )
                             Text(
                                 text = when (step) {
-                                    0 -> "Langkah 1 • Pengalaman & Riwayat Skor"
-                                    1 -> "Langkah 2 • Kualifikasi Akademik & Status ASN"
-                                    2 -> "Langkah 3 • Target Formasi & Domisili"
-                                    3 -> "Langkah 4 • Anggaran Waktu & Jam Notifikasi"
-                                    else -> "Layar 1.3 • Kelayakan PermenPANRB 18/2026"
+                                    0 -> "Langkah 1: Pengalaman dan Riwayat Skor"
+                                    1 -> "Langkah 2: Kualifikasi Akademik dan Status ASN"
+                                    2 -> "Langkah 3: Target Formasi dan Domisili"
+                                    3 -> "Langkah 4: Anggaran Waktu dan Jam Notifikasi"
+                                    else -> "Langkah 5: Kelayakan PermenPANRB 18/2026"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -255,8 +255,8 @@ fun OnboardingWizardScreen(
 
                         val expOptions = listOf(
                             0 to ("Belum pernah ikut CPNS" to "Mulai terarah dari pemetaan kisi-kisi terbaru 2026."),
-                            1 to ("Pernah ikut/belajar tapi belum lolos" to "Fokus memotong soal usang & memperbaiki gate subtes."),
-                            2 to ("Pernah lolos PG & kejar peringkat atas" to "Stabilkan skor 400+ dan cicil SKB bobot 60%."),
+                            1 to ("Pernah ikut belajar tapi belum lolos" to "Fokus menyaring soal usang dan memperbaiki ambang subtes."),
+                            2 to ("Pernah lolos PG dan kejar peringkat atas" to "Stabilkan skor 400+ dan cicil SKB berbobot 60%."),
                         )
                         expOptions.forEach { (idx, pair) ->
                             val selected = experienceChoice == idx
@@ -350,7 +350,7 @@ fun OnboardingWizardScreen(
 
                     1 -> {
                         Text(
-                            text = "Kualifikasi Akademik & Status ASN",
+                            text = "Kualifikasi Akademik dan Status ASN",
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         EditorialCard(contentPadding = 16.dp) {
@@ -381,19 +381,19 @@ fun OnboardingWizardScreen(
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                            OutlinedTextField(
+                                value = gpaText,
+                                onValueChange = { gpaText = it },
+                                label = { Text("IPK") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedTextField(
-                                    value = gpaText,
-                                    onValueChange = { gpaText = it },
-                                    label = { Text("IPK") },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f),
-                                )
                                 OutlinedTextField(
                                     value = gradYearText,
                                     onValueChange = { gradYearText = it },
-                                    label = { Text("Thn Lulus") },
+                                    label = { Text("Tahun Lulus") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
@@ -401,7 +401,7 @@ fun OnboardingWizardScreen(
                                 OutlinedTextField(
                                     value = birthYearText,
                                     onValueChange = { birthYearText = it },
-                                    label = { Text("Thn Lahir") },
+                                    label = { Text("Tahun Lahir") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
@@ -469,7 +469,7 @@ fun OnboardingWizardScreen(
                         }
 
                         Text(
-                            text = "Target Formasi (24 Instansi Pusat • 309 Jabatan) & Domisili",
+                            text = "Target Formasi dan Domisili",
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         Surface(
@@ -489,7 +489,7 @@ fun OnboardingWizardScreen(
                                 mappedTop.forEach { rec ->
                                     val ratio = FormationMappingEngine.formatRatio(rec.avgHistoricalRatio)
                                     Text(
-                                        text = "• ${rec.position.positionTitle.substringBefore(" (")} (${rec.institution.name.substringBefore(" (")}) — Rasio $ratio • Peluang ${rec.passingChancePct}%",
+                                        text = "${rec.position.positionTitle.substringBefore(" (")} (${rec.institution.name.substringBefore(" (")}), rasio $ratio, peluang ${rec.passingChancePct}%",
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                 }
@@ -562,11 +562,11 @@ fun OnboardingWizardScreen(
 
                     3 -> {
                         Text(
-                            text = "Anggaran Waktu Harian & Pengingat Belajar",
+                            text = "Anggaran Waktu Harian dan Pengingat Belajar",
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         listOf(
-                            false to ("Jalur Reguler (60–90 menit/hari)" to "Cocok untuk pekerja/kuliah: 1 blok silang + ulangan berjeda tanpa kelelahan kognitif."),
+                            false to ("Jalur Reguler (60–90 menit/hari)" to "Cocok untuk pekerja atau kuliah: satu blok silang dan ulangan berjeda tanpa kelelahan kognitif."),
                             true to ("Jalur Intensif (120–180 menit/hari)" to "Sprint penuh 2–3 blok terpisah jeda wajib minimal 2 jam per sesi."),
                         ).forEach { (intensive, pair) ->
                             val selected = isIntensiveBudget == intensive
@@ -600,7 +600,7 @@ fun OnboardingWizardScreen(
                         }
 
                         EditorialCard(contentPadding = 16.dp) {
-                            Text("Kalender Spaced Repetition (Cepeda et al.):", style = MaterialTheme.typography.labelLarge)
+                            Text("Jadwal Pengulangan Berjeda", style = MaterialTheme.typography.labelLarge)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 ScheduleMode.entries.forEach { sm ->
                                     FilterChip(
@@ -739,7 +739,7 @@ fun OnboardingWizardScreen(
                         val topRec = report.recommendations.firstOrNull { it.competitionLevel == CompetitionLevel.MINIM_PESAING }
                         if (topRec != null) {
                             EditorialCard(
-                                containerColor = SoftSlateSurface,
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 borderColor = MaterialTheme.colorScheme.outline,
                                 contentPadding = 14.dp,
                             ) {
@@ -749,7 +749,7 @@ fun OnboardingWizardScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                                 Text(
-                                    text = "${topRec.suggestedRoleHint} • ${topRec.lowCompetitionReasons.firstOrNull().orEmpty()}",
+                                    text = "${topRec.suggestedRoleHint}. ${topRec.lowCompetitionReasons.firstOrNull().orEmpty()}",
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }
@@ -781,7 +781,7 @@ fun OnboardingWizardScreen(
                                 .height(48.dp)
                                 .testTag("wizard_next_button"),
                         ) {
-                            Text(if (step == 3) "Lihat Hasil Audit Syarat 2026" else "Lanjutkan")
+                            Text(if (step == 3) "Lihat Hasil Audit" else "Lanjutkan", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 } else {
@@ -789,10 +789,10 @@ fun OnboardingWizardScreen(
                         onClick = { onSaveAndProceedToDiagnostic(buildDraftProfile(markDone = true)) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
+                            .height(48.dp)
                             .testTag("wizard_to_diagnostic_button"),
                     ) {
-                        Text("Lanjut ke Tes Diagnostik 25 Soal (22,5 Mnt)")
+                        Text("Lanjut ke Diagnostik 25 Soal", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                     OutlinedButton(
                         onClick = { onSaveAndGoToDashboard(buildDraftProfile(markDone = true)) },
@@ -800,7 +800,7 @@ fun OnboardingWizardScreen(
                             .fillMaxWidth()
                             .height(48.dp),
                     ) {
-                        Text("Simpan Profil & Masuk ke Tab Hari Ini")
+                        Text("Simpan dan Masuk")
                     }
                 }
             }
