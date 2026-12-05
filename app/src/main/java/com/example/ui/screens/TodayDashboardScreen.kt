@@ -64,6 +64,7 @@ import com.example.ui.DashboardDerivedState
 import com.example.ui.ResponsiveTokens
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.IconBadgeSquare
+import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusBadgePill
 import com.example.ui.rememberAppWindowSize
 import com.example.ui.theme.CpnsTextStyles
@@ -355,13 +356,18 @@ fun DashboardScreen(
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = if (taperingMode) "Tapering H-7..H-2" else "Eksekusi Hari Ini",
-                            style = MaterialTheme.typography.titleLarge,
+                        SectionHeader(
+                            title = if (taperingMode) "Tapering H-7 sampai H-2" else "Aksi Hari Ini",
+                            subtitle = if (taperingMode) {
+                                "Satu tugas ringan untuk menjaga ritme."
+                            } else {
+                                "Tiga prioritas belajar yang sudah diurutkan."
+                            },
+                            modifier = Modifier.weight(1f),
                         )
+                        Spacer(modifier = Modifier.width(8.dp))
                         StatusBadgePill(
                             text = if (taperingMode) "1 Tugas" else "3 Tugas Prioritas",
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -523,7 +529,10 @@ fun DashboardScreen(
             // 4. COMPACT UTILITY STRIP (Clickable rows opening ModalBottomSheet)
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Analitik Pendukung", style = MaterialTheme.typography.titleSmall)
+                    SectionHeader(
+                        title = "Analitik Pendukung",
+                        subtitle = "Rasio formasi dan pemindaian materi usang",
+                    )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),

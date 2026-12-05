@@ -33,6 +33,8 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -48,6 +50,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.google.firebase.Firebase
@@ -84,6 +87,7 @@ import com.example.model.UserStudyProfile
 import com.example.notifications.StudyReminderScheduler
 import com.example.ui.AiStreamState
 import com.example.ui.DashboardDerivedState
+import com.example.ui.components.AccordionHeader
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.IconBadgeSquare
 import com.example.ui.components.StatusBadgePill
@@ -134,6 +138,13 @@ fun ProfileAndEligibilityScreen(
     var customApiKeyInput by remember(p) { mutableStateOf(p.customGeminiApiKey) }
     var aiTokenMode by remember(p) { mutableStateOf(if (p.aiTokenProviderMode.isBlank()) "AUTO" else p.aiTokenProviderMode) }
     var showApiKey by remember { mutableStateOf(false) }
+    var academicExpanded by remember { mutableStateOf(true) }
+    var targetExpanded by remember { mutableStateOf(false) }
+    var scheduleExpanded by remember { mutableStateOf(false) }
+    var showAllInstitutions by remember { mutableStateOf(false) }
+    var aiTokenExpanded by remember { mutableStateOf(false) }
+    var timelineExpanded by remember { mutableStateOf(false) }
+    var evidenceExpanded by remember { mutableStateOf(false) }
     val isGoogleUser = remember {
         Firebase.auth.currentUser?.providerData?.any { it.providerId == "google.com" } == true
     }
@@ -408,7 +419,21 @@ fun ProfileAndEligibilityScreen(
                         text = "Pemindai Profil dan Kelayakan Formasi 2026",
                         style = MaterialTheme.typography.titleLarge,
                     )
+                    Text(
+                        text = "Lengkapi data inti lebih dulu. Bagian target dan jadwal bisa dibuka saat diperlukan.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
 
+                    AccordionHeader(
+                        title = "Identitas dan Pendidikan",
+                        subtitle = "Nama, jenjang, jurusan, IPK, dan akreditasi",
+                        expanded = academicExpanded,
+                        onToggle = { academicExpanded = !academicExpanded },
+                        icon = Icons.Filled.School,
+                    )
+                    if (academicExpanded) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = displayName,
                         onValueChange = { displayName = it },
@@ -447,19 +472,19 @@ fun ProfileAndEligibilityScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
+                    OutlinedTextField(
+                        value = gpaText,
+                        onValueChange = { gpaText = it },
+                        label = { Text("IPK (0–4.0)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = gpaText,
-                            onValueChange = { gpaText = it },
-                            label = { Text("IPK (0–4.0)") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            singleLine = true,
-                            modifier = Modifier.weight(1f),
-                        )
                         OutlinedTextField(
                             value = gradYearText,
                             onValueChange = { gradYearText = it },
-                            label = { Text("Thn Lulus") },
+                            label = { Text("Tahun Lulus") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.weight(1f),
@@ -467,7 +492,7 @@ fun ProfileAndEligibilityScreen(
                         OutlinedTextField(
                             value = birthYearText,
                             onValueChange = { birthYearText = it },
-                            label = { Text("Thn Lahir") },
+                            label = { Text("Tahun Lahir") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.weight(1f),
@@ -485,15 +510,45 @@ fun ProfileAndEligibilityScreen(
                         }
                     }
 
-                    Text("Target Instansi Pusat (24 Instansi 2026):", style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+
+                    AccordionHeader(
+                        title = "Target dan Kelayakan",
+                        subtitle = "Instansi, jalur, TOEFL, tinggi, dan skor 2024",
+                        expanded = targetExpanded,
+                        onToggle = { targetExpanded = !targetExpanded },
+                        icon = Icons.Filled.VerifiedUser,
+                    )
+                    if (targetExpanded) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Target Instansi Pusat:", style = MaterialTheme.typography.labelLarge)
+                    val institutionsToShow = if (showAllInstitutions) {
+                        Cpns2026Catalog.institutions
+                    } else {
+                        val selected = Cpns2026Catalog.institutions.firstOrNull { it.id == targetInstId }
+                        (listOfNotNull(selected) +
+                            Cpns2026Catalog.institutions.filter { it.id != targetInstId }.take(6))
+                            .distinctBy { it.id }
+                    }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Cpns2026Catalog.institutions.forEach { inst ->
+                        institutionsToShow.forEach { inst ->
                             FilterChip(
                                 selected = targetInstId == inst.id,
                                 onClick = { targetInstId = inst.id },
                                 label = { Text("${inst.name.substringBefore(" (")} (${inst.quota2026})") },
                             )
                         }
+                    }
+                    TextButton(onClick = { showAllInstitutions = !showAllInstitutions }) {
+                        Text(
+                            text = if (showAllInstitutions) {
+                                "Ringkas daftar instansi"
+                            } else {
+                                "Tampilkan semua instansi (${Cpns2026Catalog.institutions.size})"
+                            },
+                            maxLines = 1,
+                        )
                     }
 
                     Text("Jalur Kebutuhan:", style = MaterialTheme.typography.labelLarge)
@@ -583,6 +638,18 @@ fun ProfileAndEligibilityScreen(
                         )
                     }
 
+                        }
+                    }
+
+                    AccordionHeader(
+                        title = "Jadwal Belajar dan Pengingat",
+                        subtitle = "Batas menit, jam pengingat, dan notifikasi acak",
+                        expanded = scheduleExpanded,
+                        onToggle = { scheduleExpanded = !scheduleExpanded },
+                        icon = Icons.Filled.Tune,
+                    )
+                    if (scheduleExpanded) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Kalender dan Batas Belajar Efektif", style = MaterialTheme.typography.labelLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ScheduleMode.entries.forEach { sm ->
@@ -621,6 +688,9 @@ fun ProfileAndEligibilityScreen(
                                 onClick = { microPerDay = freq },
                                 label = { Text("$freq x/hari") },
                             )
+                        }
+                    }
+
                         }
                     }
 
@@ -744,6 +814,15 @@ fun ProfileAndEligibilityScreen(
                         )
                     }
 
+                    AccordionHeader(
+                        title = "Atur sumber token",
+                        subtitle = "Pilih akun Google otomatis atau kunci Gemini pribadi",
+                        expanded = aiTokenExpanded,
+                        onToggle = { aiTokenExpanded = !aiTokenExpanded },
+                        icon = Icons.Filled.AutoAwesome,
+                    )
+                    if (aiTokenExpanded) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = if (isGoogleUser) {
                             "Saat login dengan akun Google, aplikasi menggunakan kuota AI dari akun Google Anda sendiri. Jika menggunakan email biasa, Anda perlu menambahkan Kunci API Gemini pribadi agar tidak menghabiskan kuota token aplikasi."
@@ -799,6 +878,8 @@ fun ProfileAndEligibilityScreen(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
+                        }
+                    }
                 }
             }
 
@@ -831,12 +912,16 @@ fun ProfileAndEligibilityScreen(
 
             // 4. Timeline Resmi CPNS 2026-2027
             item {
-                Text(
-                    text = "Jadwal Resmi CPNS 2026 (Surat BKN 7758/2026)",
-                    style = MaterialTheme.typography.titleLarge,
+                AccordionHeader(
+                    title = "Jadwal Resmi CPNS 2026",
+                    subtitle = "Tahapan resmi BKN 7758/2026",
+                    expanded = timelineExpanded,
+                    onToggle = { timelineExpanded = !timelineExpanded },
+                    icon = Icons.Filled.VerifiedUser,
                 )
             }
 
+            if (timelineExpanded) {
             items(Cpns2026Catalog.officialTimeline) { phase ->
                 EditorialCard(
                     borderColor = if (phase.isUrgentNow) {
@@ -862,15 +947,20 @@ fun ProfileAndEligibilityScreen(
                     Text(phase.actionTip, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            }
 
             // 5. Ringkasan Standar Bukti & Tingkat Keyakinan
             item {
-                Text(
-                    text = "Ringkasan Standar Bukti dan Tingkat Keyakinan (per 4 Des 2026)",
-                    style = MaterialTheme.typography.titleLarge,
+                AccordionHeader(
+                    title = "Standar Bukti dan Tingkat Keyakinan",
+                    subtitle = "Acuan resmi per 4 Des 2026",
+                    expanded = evidenceExpanded,
+                    onToggle = { evidenceExpanded = !evidenceExpanded },
+                    icon = Icons.Filled.CheckCircle,
                 )
             }
 
+            if (evidenceExpanded) {
             items(Cpns2026Catalog.evidenceStandards2026) { ev ->
                 val isHighConfidence = ev.confidence.startsWith("Tinggi")
                 EditorialCard(contentPadding = 14.dp) {
@@ -903,6 +993,7 @@ fun ProfileAndEligibilityScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
             }
 
             // 6. Sign Out

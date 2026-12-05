@@ -49,6 +49,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -76,6 +77,7 @@ import com.example.model.AuditStatus2026
 import com.example.model.CpnsQuestion
 import com.example.ui.AiStreamState
 import com.example.ui.DashboardDerivedState
+import com.example.ui.components.AccordionHeader
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.IconBadgeSquare
 import com.example.ui.components.StatusBadgePill
@@ -105,6 +107,8 @@ fun TutorAiHubScreen(
         mutableStateOf("Matahari : Terang = Api : ... (A. Panas B. Dingin C. Abu D. Asap E. Kayu)")
     }
     var scannedPreviewBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var scannerInfoExpanded by remember { mutableStateOf(false) }
+    var showKisiKisi by remember { mutableStateOf(false) }
 
     var selectedBridgingTopic by remember {
         mutableStateOf("Integritas, Pasal 33, dan Anti Radikalisme (Ikatan Dinas 5 Tahun)")
@@ -243,12 +247,22 @@ fun TutorAiHubScreen(
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    Text(
-                        text = "Pindai soal dari buku lama, foto, atau teks untuk membedah logika pengecoh dan mendeteksi materi usang (Sinonim, Antonim, Analogi Kata, Ketidaksamaan Gambar).",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    AccordionHeader(
+                        title = "Cara kerja pemindai",
+                        subtitle = "Pilih sumber soal, audit, lalu konversi bila materi usang",
+                        expanded = scannerInfoExpanded,
+                        onToggle = { scannerInfoExpanded = !scannerInfoExpanded },
+                        icon = Icons.Filled.DocumentScanner,
                     )
+                    if (scannerInfoExpanded) {
+                        Text(
+                            text = "Pindai soal dari buku lama, foto, atau teks untuk membedah logika pengecoh dan mendeteksi materi usang seperti sinonim, antonim, analogi kata, dan ketidaksamaan gambar.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
 
+                    Text("1. Sumber soal", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
                             onClick = { cameraLauncher.launch(null) },
@@ -299,6 +313,8 @@ fun TutorAiHubScreen(
                         maxLines = 4,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                    Text("2. Audit soal", style = MaterialTheme.typography.labelLarge)
                     Button(
                         onClick = { onAuditPastedQuestion(pastedQuestionText) },
                         modifier = Modifier
@@ -330,6 +346,7 @@ fun TutorAiHubScreen(
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     )
                                 }
+                                Text("3. Konversi ke pola 2026", style = MaterialTheme.typography.labelLarge)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(
                                         onClick = { onConvertAuditedTo2026(pastedQuestionText, "Penalaran Induktif 2026") },
@@ -414,6 +431,7 @@ fun TutorAiHubScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Text("1. Pilih topik", style = MaterialTheme.typography.labelLarge)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -426,6 +444,7 @@ fun TutorAiHubScreen(
                             )
                         }
                     }
+                    Text("2. Buat skenario", style = MaterialTheme.typography.labelLarge)
                     Button(
                         onClick = { onGenerateBridgingScenario(selectedBridgingTopic) },
                         modifier = Modifier
@@ -440,6 +459,8 @@ fun TutorAiHubScreen(
                     AiResponseBox(state = bridgingAiState)
                     val generatedScenario = (bridgingAiState as? AiStreamState.Success)?.text
                     if (!generatedScenario.isNullOrBlank()) {
+                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                        Text("3. Jawab dan evaluasi", style = MaterialTheme.typography.labelLarge)
                         OutlinedTextField(
                             value = bridgingAnswerText,
                             onValueChange = { bridgingAnswerText = it },
@@ -467,8 +488,15 @@ fun TutorAiHubScreen(
 
             // 4. PETA KISI-KISI RESMI VS MATERI USANG
             item {
-                Text("Peta Kisi-Kisi KepmenPANRB 674/2026", style = MaterialTheme.typography.titleLarge)
+                AccordionHeader(
+                    title = "Peta Kisi-Kisi KepmenPANRB 674/2026",
+                    subtitle = "Lihat materi resmi 2026 dan daftar materi usang",
+                    expanded = showKisiKisi,
+                    onToggle = { showKisiKisi = !showKisiKisi },
+                    icon = Icons.Filled.Lightbulb,
+                )
             }
+            if (showKisiKisi) {
             items(Cpns2026Catalog.kisiKisiAudit2026, key = { it.id }) { audit ->
                 val isObsolete = audit.status == AuditStatus2026.USANG
                 EditorialCard(
@@ -504,6 +532,7 @@ fun TutorAiHubScreen(
                     Text(audit.policyBasis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(audit.guidance, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
             }
         }
     }

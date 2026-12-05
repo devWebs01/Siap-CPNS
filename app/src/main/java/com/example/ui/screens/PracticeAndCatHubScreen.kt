@@ -29,11 +29,10 @@ import androidx.compose.material.icons.filled.AssignmentTurnedIn
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -78,6 +77,7 @@ import com.example.model.SelectionPathway
 import com.example.model.SpacedCardProgress
 import com.example.model.Subtest
 import com.example.ui.DashboardDerivedState
+import com.example.ui.components.AccordionHeader
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.IconBadgeSquare
 import com.example.ui.components.ScoreTrendChart
@@ -115,12 +115,13 @@ fun PracticeAndCatHubScreen(
     var selectedSegmentIndex by remember { mutableIntStateOf(0) }
     var selectedSubtestFilter by remember { mutableStateOf<Subtest?>(null) }
     var showExamSlotModal by remember { mutableStateOf(false) }
+    var showCatSettings by remember { mutableStateOf(false) }
 
     val pathway = state.profile.pathwayEnum()
     val durationLabel = if (pathway == SelectionPathway.DISABILITAS || pathway == SelectionPathway.PAPUA) {
-        "${pathway.durationMinutes} mnt"
+        "${pathway.durationMinutes} menit"
     } else {
-        "100 mnt"
+        "100 menit"
     }
 
     val filteredCards = state.allCards.filter {
@@ -217,70 +218,76 @@ fun PracticeAndCatHubScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
 
-                            // 2x2 Grid of equal-height buttons
+                            Text("Mulai simulasi", style = MaterialTheme.typography.labelLarge)
+                            Button(
+                                onClick = onStartFullCat,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("start_full_cat_button"),
+                            ) {
+                                Text("Mulai Full CAT 110 Soal", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = onStartFullCat,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(48.dp)
-                                        .testTag("start_full_cat_button"),
-                                ) {
-                                    Text("Full CAT", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                                }
                                 FilledTonalButton(
                                     onClick = onStartMiniCat,
+                                    contentPadding = PaddingValues(horizontal = 6.dp),
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp)
                                         .testTag("start_mini_cat_button"),
                                 ) {
-                                    Text("Mini CAT", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    Text("Mini CAT", maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                            }
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
                                     onClick = onStartSpeedDrill,
+                                    contentPadding = PaddingValues(horizontal = 6.dp),
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp)
                                         .testTag("speed_drill_button"),
                                 ) {
-                                    Icon(Icons.Filled.FlashOn, contentDescription = null, modifier = Modifier.size(14.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Speed-Drill", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    Text("Speed-Drill", maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 OutlinedButton(
                                     onClick = onStartDiagnostic,
+                                    contentPadding = PaddingValues(horizontal = 6.dp),
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp),
                                 ) {
-                                    Icon(Icons.Filled.Quiz, contentDescription = null, modifier = Modifier.size(14.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Diagnostik", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    Text("Diagnostik", maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
 
                             HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text("Mode Tapering (H-7 hingga H-2)", style = MaterialTheme.typography.labelLarge)
-                                    Switch(checked = taperingMode, onCheckedChange = onToggleTaperingMode, modifier = Modifier.testTag("tapering_switch"))
-                                }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text("Mode Tenang H-1 dan Hari-H", style = MaterialTheme.typography.labelLarge)
-                                    Switch(checked = h1CalmMode, onCheckedChange = onToggleH1CalmMode, modifier = Modifier.testTag("h1_calm_switch"))
+                            AccordionHeader(
+                                title = "Pengaturan mode",
+                                subtitle = "Tapering H-7 sampai H-2 dan mode tenang H-1",
+                                expanded = showCatSettings,
+                                onToggle = { showCatSettings = !showCatSettings },
+                                icon = Icons.Filled.Tune,
+                            )
+                            if (showCatSettings) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text("Mode Tapering (H-7 hingga H-2)", style = MaterialTheme.typography.labelLarge)
+                                        Switch(checked = taperingMode, onCheckedChange = onToggleTaperingMode, modifier = Modifier.testTag("tapering_switch"))
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text("Mode Tenang H-1 dan Hari-H", style = MaterialTheme.typography.labelLarge)
+                                        Switch(checked = h1CalmMode, onCheckedChange = onToggleH1CalmMode, modifier = Modifier.testTag("h1_calm_switch"))
+                                    }
                                 }
                             }
                         }

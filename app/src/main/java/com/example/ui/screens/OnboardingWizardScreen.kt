@@ -112,6 +112,7 @@ fun OnboardingWizardScreen(
     var empStatus by remember { mutableStateOf(initialProfile.employmentStatusEnum()) }
 
     var instSearchQuery by remember { mutableStateOf("") }
+    var showAllInstitutions by remember { mutableStateOf(false) }
     var targetInstId by remember { mutableStateOf(initialProfile.targetInstitutionId) }
     var pathway by remember { mutableStateOf(initialProfile.pathwayEnum()) }
     var domicileCity by remember { mutableStateOf(initialProfile.domicileCity) }
@@ -354,6 +355,11 @@ fun OnboardingWizardScreen(
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         EditorialCard(contentPadding = 16.dp) {
+                            Text(
+                                text = "Data akademik",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
                             Text("Jenjang Pendidikan:", style = MaterialTheme.typography.labelLarge)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 EducationLevel.entries.forEach { lvl ->
@@ -407,6 +413,14 @@ fun OnboardingWizardScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                             }
+                        }
+
+                        EditorialCard(contentPadding = 16.dp) {
+                            Text(
+                                text = "Akreditasi dan skor pendukung",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
                             Text("Akreditasi Prodi Saat Tanggal Lulus:", style = MaterialTheme.typography.labelLarge)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 AccreditationLevel.entries.forEach { acc ->
@@ -505,15 +519,32 @@ fun OnboardingWizardScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
 
+                        val visibleInstitutions = if (instSearchQuery.isBlank() && !showAllInstitutions) {
+                            filteredInstitutions.take(6)
+                        } else {
+                            filteredInstitutions
+                        }
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            filteredInstitutions.forEach { inst ->
+                            visibleInstitutions.forEach { inst ->
                                 FilterChip(
                                     selected = targetInstId == inst.id,
                                     onClick = { targetInstId = inst.id },
                                     label = { Text("${inst.name.substringBefore(" (")} (${inst.quota2026})") },
+                                )
+                            }
+                        }
+                        if (instSearchQuery.isBlank() && filteredInstitutions.size > 6) {
+                            TextButton(onClick = { showAllInstitutions = !showAllInstitutions }) {
+                                Text(
+                                    text = if (showAllInstitutions) {
+                                        "Ringkas daftar instansi"
+                                    } else {
+                                        "Tampilkan semua instansi (${filteredInstitutions.size})"
+                                    },
+                                    maxLines = 1,
                                 )
                             }
                         }

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,6 +77,7 @@ import com.example.model.HistoricalTrendDirection
 import com.example.model.RatioCompetitionTier
 import com.example.model.UserStudyProfile
 import com.example.ui.AiStreamState
+import com.example.ui.components.AccordionHeader
 import com.example.ui.components.AiResponseBox
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.FormationRatioChart
@@ -99,6 +101,7 @@ fun FormationMapperScreen(
     var searchQuery by remember { mutableStateOf("") }
     var filterMode by remember { mutableStateOf(FormationFilterMode.LAYAK_SAJA) }
     var sortMode by remember { mutableStateOf(FormationSortMode.RASIO_TERENDAH) }
+    var showFilters by remember { mutableStateOf(false) }
 
     val allMapped = remember(profile, latestSkdScore) {
         FormationMappingEngine.mapAllPositions(profile, latestSkdScore)
@@ -250,33 +253,44 @@ fun FormationMapperScreen(
                                 .testTag("formation_search_input"),
                         )
 
-                        Text("Saring Peluang:", style = MaterialTheme.typography.labelLarge)
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            FormationFilterMode.entries.forEach { mode ->
-                                FilterChip(
-                                    selected = filterMode == mode,
-                                    onClick = { filterMode = mode },
-                                    label = { Text(mode.label) },
-                                    modifier = Modifier.testTag("filter_mode_${mode.name}"),
-                                )
-                            }
-                        }
+                        AccordionHeader(
+                            title = "Filter dan urutan",
+                            subtitle = "Saring kelayakan dan ubah urutan rekomendasi",
+                            expanded = showFilters,
+                            onToggle = { showFilters = !showFilters },
+                            icon = Icons.Filled.Tune,
+                        )
+                        if (showFilters) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Saring Peluang:", style = MaterialTheme.typography.labelLarge)
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    FormationFilterMode.entries.forEach { mode ->
+                                        FilterChip(
+                                            selected = filterMode == mode,
+                                            onClick = { filterMode = mode },
+                                            label = { Text(mode.label) },
+                                            modifier = Modifier.testTag("filter_mode_${mode.name}"),
+                                        )
+                                    }
+                                }
 
-                        Text("Urutkan Berdasarkan:", style = MaterialTheme.typography.labelLarge)
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            FormationSortMode.entries.forEach { mode ->
-                                FilterChip(
-                                    selected = sortMode == mode,
-                                    onClick = { sortMode = mode },
-                                    label = { Text(mode.label) },
-                                    modifier = Modifier.testTag("sort_mode_${mode.name}"),
-                                )
+                                Text("Urutkan Berdasarkan:", style = MaterialTheme.typography.labelLarge)
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    FormationSortMode.entries.forEach { mode ->
+                                        FilterChip(
+                                            selected = sortMode == mode,
+                                            onClick = { sortMode = mode },
+                                            label = { Text(mode.label) },
+                                            modifier = Modifier.testTag("sort_mode_${mode.name}"),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

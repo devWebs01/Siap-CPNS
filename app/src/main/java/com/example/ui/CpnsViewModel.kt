@@ -268,7 +268,7 @@ class CpnsViewModel(
     private val _teachBackAiState = MutableStateFlow<AiStreamState>(AiStreamState.Idle)
     val teachBackAiState: StateFlow<AiStreamState> = _teachBackAiState.asStateFlow()
 
-    private val _teachBackTopic = MutableStateFlow("TKP Adaptasi TIK Etis vs Skor 4 & 5")
+    private val _teachBackTopic = MutableStateFlow("TKP Adaptasi TIK Etis dan Skor 4 atau 5")
     val teachBackTopic: StateFlow<String> = _teachBackTopic.asStateFlow()
 
     private val _teachBackTurn = MutableStateFlow(1)
@@ -334,14 +334,14 @@ class CpnsViewModel(
     fun setH1CalmMode(enabled: Boolean) {
         _h1CalmMode.value = enabled
         if (enabled) {
-            _statusBanner.value = "Mode Tenang H-1 aktif: notifikasi acak & umpan bocoran FR dinonaktifkan."
+            _statusBanner.value = "Mode Tenang H-1 aktif: notifikasi acak dan umpan bocoran FR dinonaktifkan."
         }
     }
 
     fun setTaperingMode(enabled: Boolean) {
         _taperingMode.value = enabled
         if (enabled) {
-            _statusBanner.value = "Tapering H-7..H-2 aktif: materi baru dihentikan, fokus spaced review ringan 30–45 mnt."
+            _statusBanner.value = "Tapering H-7 sampai H-2 aktif: materi baru dihentikan, fokus spaced review ringan 30–45 menit."
         }
     }
 
@@ -376,7 +376,7 @@ class CpnsViewModel(
         viewModelScope.launch {
             repository.saveProfile(updated)
                 .onSuccess {
-                    _statusBanner.value = "Profil & kelayakan CPNS 2026 tersimpan."
+                    _statusBanner.value = "Profil dan kelayakan CPNS 2026 tersimpan."
                 }
                 .onFailure { err ->
                     _statusBanner.value = err.localizedMessage ?: "Gagal menyimpan profil."
@@ -627,7 +627,7 @@ class CpnsViewModel(
             _weaknessAiState.value = AiStreamState.Loading
             try {
                 val notes = if (weaknesses.isEmpty()) {
-                    "Belum ada kelemahan kritis; siap naik ke target skor 400+ & SKB."
+                    "Belum ada kelemahan kritis; siap naik ke target skor 400+ dan SKB."
                 } else {
                     weaknesses.joinToString(" | ") { "${it.title}: ${it.signal}" }
                 }
